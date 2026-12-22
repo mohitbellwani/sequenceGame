@@ -12,6 +12,8 @@ export default function HomeScreen({
   onOpenHistory,
   themeId,
   setThemeId,
+  cardTheme,
+  setCardTheme,
   error,
 }) {
   const [selectedMode, setSelectedMode] = useState('2p');
@@ -83,6 +85,26 @@ export default function HomeScreen({
                     onClick={() => setThemeId(t.id)}
                   />
                 ))}
+              </div>
+            </div>
+
+            <div className="theme-row">
+              <span className="field-label">Card Style</span>
+              <div className="card-style-pills">
+                <button
+                  type="button"
+                  className={`mode-pill ${cardTheme === 'light' ? 'active' : ''}`}
+                  onClick={() => setCardTheme('light')}
+                >
+                  White
+                </button>
+                <button
+                  type="button"
+                  className={`mode-pill ${cardTheme === 'dark' ? 'active' : ''}`}
+                  onClick={() => setCardTheme('dark')}
+                >
+                  Black
+                </button>
               </div>
             </div>
 

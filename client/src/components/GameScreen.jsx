@@ -28,6 +28,8 @@ export default function GameScreen({
   doc,
   you,
   voice,
+  cardTheme,
+  setCardTheme,
   onPlayCard,
   onDeadCard,
   onOpenRules,
@@ -259,6 +261,14 @@ export default function GameScreen({
           <button
             type="button"
             className="seq-icon-btn desktop-only"
+            onClick={() => setCardTheme(cardTheme === 'light' ? 'dark' : 'light')}
+            title={`Cards: ${cardTheme === 'light' ? 'White' : 'Black'} (click to switch)`}
+          >
+            <span style={{ fontSize: 12, fontWeight: 800 }}>{cardTheme === 'light' ? 'W' : 'B'}</span>
+          </button>
+          <button
+            type="button"
+            className="seq-icon-btn desktop-only"
             onClick={toggleSfx}
             title={sfxMuted ? 'Unmute SFX' : 'Mute SFX'}
           >
@@ -291,9 +301,9 @@ export default function GameScreen({
         </div>
       </header>
 
-      {/* Clean Mobile Sub-Bar: Team Scores + Deck Countdown + Chip Holder */}
+      {/* Clean 2-Row Mobile Stats Strip (Row 1: Teams, Row 2: Deck + 2-Eye + 1-Eye + Joker left) */}
       <div className="mobile-subbar mobile-only-block">
-        <div className="mobile-subbar-scores">
+        <div className="mobile-subbar-row1">
           {teamSeqCounts.map(({ meta, count }) => (
             <div
               key={meta.id}
@@ -305,15 +315,15 @@ export default function GameScreen({
             </div>
           ))}
         </div>
-        <div className="mobile-subbar-right">
-          <div className="ms-jacks" title="Specials Left: 2-Eye Wild / 1-Eye Remove / Jokers">
-            <span>2E:{doc.jacksStats?.twoEyedLeft ?? 4}</span>
-            <span>1E:{doc.jacksStats?.oneEyedLeft ?? 4}</span>
-            <span>JK:{doc.jacksStats?.jokersLeft ?? 4}</span>
-          </div>
+        <div className="mobile-subbar-row2">
           <div className="ms-deck" title="Cards remaining in deck">
             <Layers size={12} />
-            <span>{doc.deckCount}</span>
+            <span>Deck: <strong>{doc.deckCount}</strong></span>
+          </div>
+          <div className="ms-jacks">
+            <span className="ms-jk wild">2-Eye: <strong>{doc.jacksStats?.twoEyedLeft ?? 4}</strong></span>
+            <span className="ms-jk rem">1-Eye: <strong>{doc.jacksStats?.oneEyedLeft ?? 4}</strong></span>
+            <span className="ms-jk joker">Joker: <strong>{doc.jacksStats?.jokersLeft ?? 4}</strong></span>
           </div>
           <div id="seq-chip-holder-mobile" className="chip-holder-tray is-mini" title="Your Team Chip Holder">
             <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
@@ -645,6 +655,13 @@ export default function GameScreen({
                 </div>
               </div>
               <div className="drawer-actions">
+                <button
+                  type="button"
+                  className="seq-btn seq-btn-ghost"
+                  onClick={() => setCardTheme(cardTheme === 'light' ? 'dark' : 'light')}
+                >
+                  <span>Card Style: {cardTheme === 'light' ? 'White' : 'Black'}</span>
+                </button>
                 <button type="button" className="seq-btn seq-btn-ghost" onClick={toggleSfx}>
                   {sfxMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                   <span>{sfxMuted ? 'Unmute SFX' : 'Mute SFX'}</span>

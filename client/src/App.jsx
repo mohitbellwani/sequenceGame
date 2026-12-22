@@ -27,6 +27,7 @@ export default function App() {
   const [playerId] = useState(getOrCreatePlayerId);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('seq_player_name') || 'Player');
   const [themeId, setThemeId] = useState(() => localStorage.getItem('seq_theme') || 'aurora');
+  const [cardTheme, setCardTheme] = useState(() => localStorage.getItem('seq_card_theme') || 'light');
   const [room, setRoom] = useState(null);
   const [doc, setDoc] = useState(null);
   const [you, setYou] = useState(playerId);
@@ -51,6 +52,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('seq_theme', themeId);
   }, [themeId]);
+
+  useEffect(() => {
+    localStorage.setItem('seq_card_theme', cardTheme);
+  }, [cardTheme]);
 
   useEffect(() => {
     localStorage.setItem('seq_player_name', playerName);
@@ -167,7 +172,10 @@ export default function App() {
   };
 
   return (
-    <div className="seq-app" style={{ background: theme.bg, '--seq-accent': theme.accent }}>
+    <div
+      className={`seq-app card-theme-${cardTheme}`}
+      style={{ background: theme.bg, '--seq-accent': theme.accent }}
+    >
       <AuroraCanvas themeId={themeId} />
       {!room && (
         <HomeScreen
@@ -180,6 +188,8 @@ export default function App() {
           onOpenHistory={handleOpenHistory}
           themeId={themeId}
           setThemeId={setThemeId}
+          cardTheme={cardTheme}
+          setCardTheme={setCardTheme}
           error={error}
         />
       )}
@@ -206,6 +216,8 @@ export default function App() {
           doc={doc}
           you={you}
           voice={voice}
+          cardTheme={cardTheme}
+          setCardTheme={setCardTheme}
           onPlayCard={(cardIndex, r, c) => sendWs({ type: 'play_card', cardIndex, r, c })}
           onDeadCard={(cardIndex) => sendWs({ type: 'dead_card', cardIndex })}
           onOpenRules={() => setShowRules(true)}
