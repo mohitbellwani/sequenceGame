@@ -124,6 +124,7 @@ export default function App() {
   };
 
   const handleLeave = () => {
+    sessionStorage.removeItem('seq_active_room');
     if (wsRef.current) {
       try {
         wsRef.current.close();
@@ -135,6 +136,21 @@ export default function App() {
     setDoc(null);
     window.history.replaceState(null, '', window.location.pathname);
   };
+
+  // Auto-rejoin active room on page refresh if #code= matches session
+  useEffect(() => {
+    const activeCode = sessionStorage.getItem('seq_active_room');
+    if (initialCode && activeCode === initialCode && !room) {
+      sendWs({ type: 'join_room', code: initialCode, name: playerName, playerId });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (room?.code) {
+      sessionStorage.setItem('seq_active_room', room.code);
+    }
+  }, [room?.code]);
 
   const handleOpenHistory = async () => {
     setShowHistory(true);

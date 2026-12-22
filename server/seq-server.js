@@ -603,6 +603,11 @@ wss.on('connection', (ws) => {
       if (!res.ok) {
         return sendWs(ws, { type: 'error', error: res.error });
       }
+      const pl = entry.room.players.find((p) => p.id === boundPlayerId);
+      if (entry.doc.lastMove && pl) {
+        entry.doc.lastMove.playerName = pl.name;
+        entry.doc.lastMove.team = pl.team;
+      }
       broadcastRoom(entry);
       return;
     }

@@ -285,6 +285,19 @@ function applyDeadCard(doc, playerId, cardIndex) {
   const replacement = drawCard(doc);
   if (replacement) hand.push(replacement);
   doc.deadCardUsedThisTurn = true;
+  doc.moveCount += 1;
+  doc.lastMove = {
+    playerId,
+    playerName: null,
+    team: null,
+    card,
+    actionType: 'dead_card',
+    removedTeam: null,
+    r: -1,
+    c: -1,
+    newSequencesCount: 0,
+    at: Date.now(),
+  };
 
   return {
     ok: true,
@@ -485,6 +498,12 @@ function sanitizeDocForPlayer(doc, playerId) {
   for (const pid of doc.turnOrder) {
     handCounts[pid] = (doc.hands[pid] || []).length;
   }
+  let twoEyedUsed = 0;
+  let oneEyedUsed = 0;
+  for (const c of doc.discardPile || []) {
+    if (isTwoEyedJack(c)) twoEyedUsed++;
+    else if (isOneEyedJack(c)) oneEyedUsed++;
+  }
   return {
     phase: doc.phase,
     mode: doc.mode,
@@ -495,6 +514,12 @@ function sanitizeDocForPlayer(doc, playerId) {
     deckCount: doc.deck.length,
     discardTop: doc.discardPile.length > 0 ? doc.discardPile[doc.discardPile.length - 1] : null,
     discardCount: doc.discardPile.length,
+    jacksStats: {
+      twoEyedUsed,
+      twoEyedLeft: Math.max(0, 4 - twoEyedUsed),
+      oneEyedUsed,
+      oneEyedLeft: Math.max(0, 4 - oneEyedUsed),
+    },
     myHand: doc.hands[playerId] || [],
     handCounts,
     turnOrder: doc.turnOrder,

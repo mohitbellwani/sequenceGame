@@ -34,13 +34,34 @@ body,
   transition: background 0.5s ease;
 }
 
-.seq-aurora-canvas {
+.seq-aurora-ambient {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 22%, rgba(16, 185, 129, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 82% 75%, rgba(56, 189, 248, 0.12), transparent 70%);
+}
+
+.seq-aurora-ambient.theme-crimson {
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 22%, rgba(244, 63, 94, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 82% 75%, rgba(251, 191, 36, 0.12), transparent 70%);
+}
+
+.seq-aurora-ambient.theme-midnight {
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 22%, rgba(56, 189, 248, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 82% 75%, rgba(129, 140, 248, 0.14), transparent 70%);
+}
+
+.seq-aurora-ambient.theme-obsidian {
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 22%, rgba(251, 191, 36, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 82% 75%, rgba(148, 163, 184, 0.1), transparent 70%);
 }
 
 .seq-screen {
@@ -1332,7 +1353,7 @@ body,
   gap: 7px;
   overflow-x: auto;
   max-width: 100%;
-  padding: 4px 2px;
+  padding: 12px 2px 4px;
 }
 
 .hand-card {
@@ -1485,6 +1506,141 @@ body,
 }
 
 /* VICTORY SCREEN & PODIUM */
+.jacks-tracker-box {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.jt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jt-badge {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.jt-badge.wild {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde68a;
+}
+
+.jt-badge.rem {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+}
+
+.ms-jacks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cell-jack-vfx {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  animation: jackRingBurst 0.85s ease-out forwards;
+}
+
+.cell-jack-vfx.wild {
+  border: 2.5px solid #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+}
+
+.cell-jack-vfx.remove {
+  border: 2.5px solid #f43f5e;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.95);
+}
+
+@keyframes jackRingBurst {
+  0% {
+    transform: scale(0.45);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.seq-jack-showcase {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 93;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(10, 16, 28, 0.95);
+  border: 2px solid #fbbf24;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  animation: seqCelebratePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seq-jack-showcase.is-remove {
+  border-color: #f43f5e;
+}
+
+.sjs-card {
+  width: 34px;
+  height: 46px;
+  border-radius: 6px;
+  background: #1e293b;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.sjs-card.is-red {
+  color: #fb7185;
+}
+
+.sjs-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fde68a;
+}
+
+.seq-jack-showcase.is-remove .sjs-title {
+  color: #fda4af;
+}
+
+.sjs-sub {
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
 .seq-confetti-canvas {
   position: fixed;
   inset: 0;

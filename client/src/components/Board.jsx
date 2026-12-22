@@ -124,6 +124,10 @@ export default function Board({
                       {isInSequence && <span className="chip-star">★</span>}
                     </div>
                   )}
+
+                  {isLastMove && (lastMove.actionType === 'wild' || lastMove.actionType === 'remove') && (
+                    <span className={`cell-jack-vfx ${lastMove.actionType}`} aria-hidden="true" />
+                  )}
                 </button>
               );
             })

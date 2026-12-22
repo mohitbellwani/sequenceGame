@@ -39,6 +39,7 @@ export default function GameScreen({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [flyingChip, setFlyingChip] = useState(null);
   const [seqBanner, setSeqBanner] = useState(null);
+  const [jackShowcase, setJackShowcase] = useState(null);
 
   const me = room.players.find((p) => p.id === you);
   const isObserver = Boolean(me?.isObserver || me?.team === -1);
@@ -65,6 +66,8 @@ export default function GameScreen({
   useEffect(() => {
     if (!doc.lastMove) return;
     let bTimer = null;
+    let jTimer = null;
+
     if (doc.lastMove.newSequencesCount > 0) {
       sfx.playSequence();
       setSeqBanner({
@@ -78,17 +81,37 @@ export default function GameScreen({
       sfx.playRemoveJack();
     } else if (doc.lastMove.actionType === 'wild') {
       sfx.playWildJack();
+    } else if (doc.lastMove.actionType === 'dead_card') {
+      sfx.playDeadCard();
     } else {
       sfx.playChipPlace();
     }
 
-    if (doc.lastMove.actionType !== 'remove') {
-      const desktopHolder = document.getElementById('seq-chip-holder');
-      const mobileHolder = document.getElementById('seq-chip-holder-mobile');
-      const holder =
-        desktopHolder && desktopHolder.getBoundingClientRect().width > 0
-          ? desktopHolder
-          : mobileHolder;
+    if (doc.lastMove.actionType === 'wild' || doc.lastMove.actionType === 'remove') {
+      setJackShowcase({
+        id: Date.now(),
+        ...doc.lastMove,
+      });
+      jTimer = setTimeout(() => setJackShowcase(null), 1900);
+    }
+
+    if (doc.lastMove.actionType === 'place' || doc.lastMove.actionType === 'wild') {
+      let holder = null;
+      if (doc.lastMove.playerId === you) {
+        const desktopHolder = document.getElementById('seq-chip-holder');
+        const mobileHolder = document.getElementById('seq-chip-holder-mobile');
+        holder =
+          desktopHolder && desktopHolder.getBoundingClientRect().width > 0
+            ? desktopHolder
+            : mobileHolder;
+      } else {
+        const oppDesktop = document.querySelector(`[data-player-row="${doc.lastMove.playerId}"]`);
+        const oppMobile = document.querySelector('.mobile-subbar-scores');
+        holder =
+          oppDesktop && oppDesktop.getBoundingClientRect().width > 0
+            ? oppDesktop
+            : oppMobile;
+      }
       const target = document.querySelector(`[data-cell="${doc.lastMove.r},${doc.lastMove.c}"]`);
       if (holder && target) {
         const hRect = holder.getBoundingClientRect();
@@ -103,15 +126,17 @@ export default function GameScreen({
           dy: (tRect.top + tRect.height / 2) - (hRect.top + hRect.height / 2),
           size: Math.max(22, tRect.width * 0.72),
         });
-        const timer = setTimeout(() => setFlyingChip(null), 420);
+        const timer = setTimeout(() => setFlyingChip(null), 380);
         return () => {
           clearTimeout(timer);
           if (bTimer) clearTimeout(bTimer);
+          if (jTimer) clearTimeout(jTimer);
         };
       }
     }
     return () => {
       if (bTimer) clearTimeout(bTimer);
+      if (jTimer) clearTimeout(jTimer);
     };
   }, [doc.moveCount]);
 
@@ -270,9 +295,13 @@ export default function GameScreen({
           ))}
         </div>
         <div className="mobile-subbar-right">
+          <div className="ms-jacks" title="Jacks Left (2-Eye Wild / 1-Eye Remove)">
+            <span>2E:{doc.jacksStats?.twoEyedLeft ?? 4}</span>
+            <span>1E:{doc.jacksStats?.oneEyedLeft ?? 4}</span>
+          </div>
           <div className="ms-deck" title="Cards remaining in deck">
             <Layers size={12} />
-            <span>{doc.deckCount} left</span>
+            <span>{doc.deckCount}</span>
           </div>
           <div id="seq-chip-holder-mobile" className="chip-holder-tray is-mini" title="Your Team Chip Holder">
             <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
@@ -313,6 +342,7 @@ export default function GameScreen({
                 return (
                   <div
                     key={pid}
+                    data-player-row={pid}
                     className={`side-player ${active ? 'is-active' : ''} ${speaking ? 'is-speaking' : ''}`}
                   >
                     <span className="sp-dot" style={{ background: TEAM_META[pl.team]?.bg }} />
@@ -347,15 +377,32 @@ export default function GameScreen({
               </div>
             </div>
 
+            <div className="jacks-tracker-box">
+              <div className="jt-row">
+                <span className="jt-badge wild">2-Eye Wild</span>
+                <span><strong>{doc.jacksStats?.twoEyedLeft ?? 4}</strong> left • {doc.jacksStats?.twoEyedUsed ?? 0} used</span>
+              </div>
+              <div className="jt-row">
+                <span className="jt-badge rem">1-Eye Rem</span>
+                <span><strong>{doc.jacksStats?.oneEyedLeft ?? 4}</strong> left • {doc.jacksStats?.oneEyedUsed ?? 0} used</span>
+              </div>
+            </div>
+
             {doc.lastMove ? (
               <div className="last-move-box">
-                <strong>{doc.lastMove.playerName}</strong> played{' '}
-                <span className="lm-card">{doc.lastMove.card}</span>{' '}
-                {doc.lastMove.actionType === 'remove'
-                  ? '(Removed chip)'
-                  : doc.lastMove.actionType === 'wild'
-                    ? '(Wild)'
-                    : ''}
+                <strong>{doc.lastMove.playerName || 'Player'}</strong>{' '}
+                {doc.lastMove.actionType === 'dead_card' ? (
+                  <>discarded dead <span className="lm-card">{doc.lastMove.card}</span></>
+                ) : (
+                  <>
+                    played <span className="lm-card">{doc.lastMove.card}</span>{' '}
+                    {doc.lastMove.actionType === 'remove'
+                      ? '(Removed chip)'
+                      : doc.lastMove.actionType === 'wild'
+                        ? '(Wild)'
+                        : ''}
+                  </>
+                )}
               </div>
             ) : (
               <div className="last-move-box muted">Match started — first move!</div>
@@ -476,6 +523,22 @@ export default function GameScreen({
         />
       )}
 
+      {jackShowcase && (
+        <div className={`seq-jack-showcase is-${jackShowcase.actionType}`}>
+          <div className={`sjs-card ${parseCard(jackShowcase.card).isRed ? 'is-red' : ''}`}>
+            <span>{jackShowcase.card}</span>
+          </div>
+          <div className="sjs-info">
+            <div className="sjs-title">
+              {jackShowcase.actionType === 'wild' ? 'TWO-EYED JACK • WILD!' : 'ONE-EYED JACK • REMOVED!'}
+            </div>
+            <div className="sjs-sub">
+              {jackShowcase.playerName} {jackShowcase.actionType === 'wild' ? 'placed a wild chip' : 'removed an opponent chip'}
+            </div>
+          </div>
+        </div>
+      )}
+
       {seqBanner && (
         <>
           <ConfettiBurst key={seqBanner.id} active />
@@ -516,6 +579,16 @@ export default function GameScreen({
                     </div>
                   );
                 })}
+              </div>
+              <div className="jacks-tracker-box" style={{ marginTop: 12 }}>
+                <div className="jt-row">
+                  <span className="jt-badge wild">2-Eye Wild</span>
+                  <span><strong>{doc.jacksStats?.twoEyedLeft ?? 4}</strong> left • {doc.jacksStats?.twoEyedUsed ?? 0} used</span>
+                </div>
+                <div className="jt-row">
+                  <span className="jt-badge rem">1-Eye Rem</span>
+                  <span><strong>{doc.jacksStats?.oneEyedLeft ?? 4}</strong> left • {doc.jacksStats?.oneEyedUsed ?? 0} used</span>
+                </div>
               </div>
               <div className="drawer-actions">
                 <button type="button" className="seq-btn seq-btn-ghost" onClick={toggleSfx}>
