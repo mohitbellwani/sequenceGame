@@ -26,11 +26,11 @@ export const TEAM_META = [
 ];
 
 export const THEMES = [
-  { id: 'emerald', name: 'Emerald Casino', bg: 'radial-gradient(circle at 50% 25%, #134a39, #081e18 65%, #04090c)', accent: '#34d399' },
-  { id: 'midnight', name: 'Midnight Velvet', bg: 'radial-gradient(circle at 50% 25%, #14335c, #09162e 65%, #040710)', accent: '#38bdf8' },
-  { id: 'royal', name: 'Royal Amethyst', bg: 'radial-gradient(circle at 50% 25%, #2f1b4e, #160c29 65%, #06040d)', accent: '#c084fc' },
-  { id: 'crimson', name: 'Crimson Club', bg: 'radial-gradient(circle at 50% 25%, #4c1724, #220911 65%, #090406)', accent: '#fb7185' },
-  { id: 'obsidian', name: 'Obsidian Gold', bg: 'radial-gradient(circle at 50% 25%, #252a36, #11151d 65%, #050608)', accent: '#fbbf24' },
+  { id: 'aurora', name: 'Aurora Flow', swatch: 'linear-gradient(135deg, #10b981, #38bdf8 50%, #c084fc)', bg: 'radial-gradient(circle at 50% 35%, #134a39, #0b1f30 55%, #050811)', accent: '#34d399' },
+  { id: 'emerald', name: 'Emerald Casino', swatch: 'linear-gradient(135deg, #144334, #34d399)', bg: 'radial-gradient(circle at 50% 35%, #144334, #0c2b21 55%, #050b10)', accent: '#34d399' },
+  { id: 'midnight', name: 'Midnight Velvet', swatch: 'linear-gradient(135deg, #132c52, #38bdf8)', bg: 'radial-gradient(circle at 50% 35%, #132c52, #0c1b36 55%, #050912)', accent: '#38bdf8' },
+  { id: 'crimson', name: 'Crimson Club', swatch: 'linear-gradient(135deg, #4a1622, #fbbf24)', bg: 'radial-gradient(circle at 50% 35%, #4a1622, #2c0c15 55%, #0b0508)', accent: '#fbbf24' },
+  { id: 'obsidian', name: 'Obsidian Gold', swatch: 'linear-gradient(135deg, #1d222c, #fbbf24)', bg: 'radial-gradient(circle at 50% 35%, #1d222c, #11151c 55%, #05070a)', accent: '#fbbf24' },
 ];
 
 export const SUIT_SYMBOLS = {

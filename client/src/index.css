@@ -25,14 +25,27 @@ body,
 }
 
 .seq-app {
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   width: 100%;
   display: flex;
   flex-direction: column;
-  transition: background 0.4s ease;
+  transition: background 0.5s ease;
+}
+
+.seq-aurora-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .seq-screen {
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-height: 100dvh;
   display: flex;
@@ -780,14 +793,36 @@ body,
 .seq-board-wrap {
   width: min(calc(100dvh - 88px), calc(100vw - 630px), 780px);
   aspect-ratio: 1 / 1;
-  background: linear-gradient(145deg, #271a14, #140d0a);
-  border: 3px solid rgba(251, 191, 36, 0.5);
-  border-radius: 18px;
-  padding: 10px;
+  background: linear-gradient(145deg, #3a2318, #1c100a 60%, #120906);
+  border: 3px solid rgba(251, 191, 36, 0.62);
+  border-radius: 20px;
+  padding: 11px;
   box-shadow:
-    0 26px 64px rgba(0, 0, 0, 0.72),
-    inset 0 0 0 1px rgba(251, 191, 36, 0.25),
-    inset 0 0 24px rgba(0, 0, 0, 0.6);
+    0 28px 70px rgba(0, 0, 0, 0.78),
+    0 0 36px rgba(16, 185, 129, 0.14),
+    inset 0 1px 0 rgba(254, 240, 138, 0.35),
+    inset 0 0 28px rgba(0, 0, 0, 0.65);
+}
+
+.seq-board-felt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  padding: 5px;
+  background: radial-gradient(circle at 50% 45%, #124234 0%, #09241c 65%, #05130f 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.35);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+}
+
+.seq-lines-overlay {
+  position: absolute;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.75));
 }
 
 .seq-board {
@@ -874,11 +909,22 @@ body,
   transform: translate(12%, 14%);
 }
 
+.cell-center-suit.is-court {
+  font-size: clamp(15px, 2.4vw, 25px);
+  opacity: 0.95;
+}
+
+.seq-cell.is-dimmed {
+  opacity: 0.56;
+  filter: saturate(0.75);
+}
+
 .seq-cell.is-target {
   cursor: pointer;
-  z-index: 2;
-  box-shadow: 0 0 0 2.5px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.8);
-  animation: pulseTarget 1.1s ease-in-out infinite;
+  z-index: 3;
+  transform: scale(1.04);
+  box-shadow: 0 0 0 2.5px #fbbf24, 0 0 16px rgba(251, 191, 36, 0.92);
+  animation: pulseTarget 1.05s ease-in-out infinite;
 }
 
 .seq-cell.is-target-remove {
@@ -908,14 +954,27 @@ body,
 
 .seq-chip {
   position: absolute;
-  width: 74%;
-  height: 74%;
+  width: 76%;
+  height: 76%;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.88);
   pointer-events: none;
+  z-index: 2;
+}
+
+.chip-stripes {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    rgba(255, 255, 255, 0.42) 0deg 15deg,
+    transparent 15deg 45deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%);
+  mask: radial-gradient(circle, transparent 54%, #000 56%);
 }
 
 .chip-ring {

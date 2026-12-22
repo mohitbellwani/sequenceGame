@@ -78,7 +78,7 @@ export default function HomeScreen({
                     key={t.id}
                     type="button"
                     className={`theme-dot ${themeId === t.id ? 'active' : ''}`}
-                    style={{ background: t.accent }}
+                    style={{ background: t.swatch || t.accent }}
                     title={t.name}
                     onClick={() => setThemeId(t.id)}
                   />

@@ -3,6 +3,7 @@ import HomeScreen from './components/HomeScreen';
 import LobbyScreen from './components/LobbyScreen';
 import GameScreen from './components/GameScreen';
 import VictoryScreen from './components/VictoryScreen';
+import AuroraCanvas from './components/AuroraCanvas';
 import { HistoryModal, RulesModal } from './components/Modals';
 import { THEMES } from './utils/constants';
 import { useLivekitVoice } from './utils/voice';
@@ -25,7 +26,7 @@ function parseHashCode() {
 export default function App() {
   const [playerId] = useState(getOrCreatePlayerId);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('seq_player_name') || 'Player');
-  const [themeId, setThemeId] = useState(() => localStorage.getItem('seq_theme') || 'emerald');
+  const [themeId, setThemeId] = useState(() => localStorage.getItem('seq_theme') || 'aurora');
   const [room, setRoom] = useState(null);
   const [doc, setDoc] = useState(null);
   const [you, setYou] = useState(playerId);
@@ -151,6 +152,7 @@ export default function App() {
 
   return (
     <div className="seq-app" style={{ background: theme.bg, '--seq-accent': theme.accent }}>
+      <AuroraCanvas themeId={themeId} />
       {!room && (
         <HomeScreen
           playerName={playerName}
