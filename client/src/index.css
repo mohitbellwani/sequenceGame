@@ -1224,6 +1224,11 @@ body,
   color: #fda4af;
 }
 
+.jl-dot.joker {
+  background: rgba(167, 139, 250, 0.22);
+  color: #ddd6fe;
+}
+
 .mobile-only-block {
   display: none !important;
 }
@@ -1492,6 +1497,11 @@ body,
   color: #854d0e;
 }
 
+.hc-tag.joker {
+  background: #c4b5fd;
+  color: #3b0764;
+}
+
 .hc-tag.remove {
   background: #fecdd3;
   color: #9f1239;
@@ -1539,6 +1549,11 @@ body,
   color: #fda4af;
 }
 
+.jt-badge.joker {
+  background: rgba(167, 139, 250, 0.22);
+  color: #ddd6fe;
+}
+
 .ms-jacks {
   display: inline-flex;
   align-items: center;
@@ -1570,6 +1585,11 @@ body,
   box-shadow: 0 0 14px rgba(244, 63, 94, 0.95);
 }
 
+.cell-jack-vfx.joker {
+  border: 2.5px solid #c084fc;
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.95);
+}
+
 @keyframes jackRingBurst {
   0% {
     transform: scale(0.45);
@@ -1593,14 +1613,136 @@ body,
   padding: 10px 16px;
   border-radius: 14px;
   background: rgba(10, 16, 28, 0.95);
-  border: 2px solid #fbbf24;
+  border: 2px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
   pointer-events: none;
-  animation: seqCelebratePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.seq-jack-showcase.is-normal {
+  animation: cardToastFade 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.seq-jack-showcase.is-powerup {
+  border-color: #fbbf24;
+  box-shadow: 0 0 32px rgba(251, 191, 36, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7);
+  animation: powerupToastPop 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .seq-jack-showcase.is-remove {
   border-color: #f43f5e;
+  box-shadow: 0 0 32px rgba(244, 63, 94, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7);
+}
+
+.seq-jack-showcase.is-joker {
+  border-color: #c084fc;
+  box-shadow: 0 0 34px rgba(192, 132, 252, 0.5), 0 14px 36px rgba(0, 0, 0, 0.7);
+}
+
+.powerup-rays {
+  position: absolute;
+  inset: -44px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    rgba(251, 191, 36, 0.32) 0deg 10deg,
+    transparent 10deg 24deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 70%);
+  mask: radial-gradient(circle, #000 18%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+  animation: raysSpinExpand 1.9s linear forwards;
+}
+
+.seq-jack-showcase.is-remove .powerup-rays {
+  background: repeating-conic-gradient(
+    rgba(244, 63, 94, 0.34) 0deg 10deg,
+    transparent 10deg 24deg
+  );
+}
+
+.seq-jack-showcase.is-joker .powerup-rays {
+  background: repeating-conic-gradient(
+    rgba(192, 132, 252, 0.36) 0deg 10deg,
+    transparent 10deg 24deg
+  );
+}
+
+.powerup-orbit {
+  position: absolute;
+  inset: -8px;
+  border-radius: 20px;
+  border: 2px dashed rgba(254, 240, 138, 0.75);
+  pointer-events: none;
+  animation: orbitPulse 1.9s ease-out forwards;
+}
+
+@keyframes cardToastFade {
+  0% {
+    transform: translate3d(-50%, 16px, 0) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -10px, 0) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes powerupToastPop {
+  0% {
+    transform: translate3d(-50%, 20px, 0) scale(0.82);
+    opacity: 0;
+  }
+  14% {
+    transform: translate3d(-50%, 0, 0) scale(1.06);
+    opacity: 1;
+  }
+  24% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -12px, 0) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes raysSpinExpand {
+  0% {
+    transform: rotate(0deg) scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: rotate(160deg) scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes orbitPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
 }
 
 .sjs-card {

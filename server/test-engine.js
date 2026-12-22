@@ -39,14 +39,15 @@ const doc = engine.startGame(room);
 assert.strictEqual(doc.hands.p1.length, 7);
 assert.strictEqual(doc.hands.p2.length, 7);
 
-// Force p1 to complete a sequence along row 0 using corner [0,0] + [0,1..4]
+// Force p1 to complete a sequence along row 0 by placing a chip on corner [0,0] via JOKER + [0,1..4]
 doc.chips[0][1] = 0;
 doc.chips[0][2] = 0;
 doc.chips[0][3] = 0;
-doc.hands.p1[0] = '5S'; // at [0,4]
-const res1 = engine.applyPlayCard(doc, room, 'p1', 0, 0, 4);
-assert(res1.ok, 'Play 5S should succeed');
-assert.strictEqual(res1.newSequences.length, 1, 'Should complete 1 sequence using FREE corner');
+doc.chips[0][4] = 0;
+doc.hands.p1[0] = 'JOKER'; // claims corner [0,0]
+const res1 = engine.applyPlayCard(doc, room, 'p1', 0, 0, 0);
+assert(res1.ok, 'Play JOKER on corner should succeed');
+assert.strictEqual(res1.newSequences.length, 1, 'Should complete 1 sequence with 5 placed chips including corner');
 assert.strictEqual(doc.sequences.length, 1);
 
 // Now p2 tries One-Eyed Jack (JS) on locked chip [0,2] -> must fail

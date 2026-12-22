@@ -46,14 +46,23 @@ class SoundEngine {
   }
 
   playWildJack() {
-    this.tone(523.25, 0.1, 'triangle', 0.14, 0);
-    this.tone(659.25, 0.1, 'triangle', 0.14, 0.06);
-    this.tone(783.99, 0.16, 'sine', 0.15, 0.12);
+    this.tone(523.25, 0.11, 'triangle', 0.15, 0);
+    this.tone(659.25, 0.11, 'triangle', 0.15, 0.06);
+    this.tone(783.99, 0.14, 'sine', 0.16, 0.12);
+    this.tone(1046.5, 0.22, 'sine', 0.14, 0.18);
   }
 
   playRemoveJack() {
-    this.tone(360, 0.09, 'sawtooth', 0.09, 0);
-    this.tone(220, 0.14, 'triangle', 0.12, 0.07);
+    this.tone(440, 0.09, 'sawtooth', 0.11, 0);
+    this.tone(311, 0.1, 'sawtooth', 0.1, 0.06);
+    this.tone(196, 0.18, 'triangle', 0.14, 0.12);
+  }
+
+  playJokerCorner() {
+    this.tone(587.33, 0.1, 'triangle', 0.15, 0);
+    this.tone(783.99, 0.1, 'triangle', 0.15, 0.06);
+    this.tone(987.77, 0.12, 'sine', 0.16, 0.12);
+    this.tone(1174.66, 0.24, 'sine', 0.16, 0.18);
   }
 
   playDeadCard() {

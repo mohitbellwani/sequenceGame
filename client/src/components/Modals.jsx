@@ -24,9 +24,9 @@ export function RulesModal({ onClose }) {
             </p>
           </div>
           <div className="rule-block">
-            <h4>Corner Jokers (Wild)</h4>
+            <h4>Corner Jokers (4 Jokers in Deck)</h4>
             <p>
-              All 4 corners have a Joker emblem and count as a wild chip for every team! You only need 4 of your own chips connected to a corner Joker to complete a 5-chip sequence.
+              All 5 chips in a sequence must be placed on the board. There are <strong>4 Joker cards</strong> in the deck — playing a Joker lets you place your chip on <strong>any open corner</strong>!
             </p>
           </div>
           <div className="rule-block jacks-grid">

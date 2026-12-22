@@ -81,21 +81,28 @@ export default function GameScreen({
       sfx.playRemoveJack();
     } else if (doc.lastMove.actionType === 'wild') {
       sfx.playWildJack();
+    } else if (doc.lastMove.actionType === 'joker') {
+      sfx.playJokerCorner();
     } else if (doc.lastMove.actionType === 'dead_card') {
       sfx.playDeadCard();
     } else {
       sfx.playChipPlace();
     }
 
-    if (doc.lastMove.actionType === 'wild' || doc.lastMove.actionType === 'remove') {
+    if (doc.lastMove.actionType !== 'dead_card') {
+      const isPowerup =
+        doc.lastMove.actionType === 'wild' ||
+        doc.lastMove.actionType === 'remove' ||
+        doc.lastMove.actionType === 'joker';
       setJackShowcase({
         id: Date.now(),
+        isPowerup,
         ...doc.lastMove,
       });
-      jTimer = setTimeout(() => setJackShowcase(null), 1900);
+      jTimer = setTimeout(() => setJackShowcase(null), isPowerup ? 1900 : 1250);
     }
 
-    if (doc.lastMove.actionType === 'place' || doc.lastMove.actionType === 'wild') {
+    if (doc.lastMove.actionType === 'place' || doc.lastMove.actionType === 'wild' || doc.lastMove.actionType === 'joker') {
       let holder = null;
       if (doc.lastMove.playerId === you) {
         const desktopHolder = document.getElementById('seq-chip-holder');
@@ -172,11 +179,13 @@ export default function GameScreen({
     : selectedCard
       ? selectedIsDead
         ? `${selectedCard} is DEAD — replace it to draw a new card`
-        : parseCard(selectedCard).jackType === 'two-eyed'
-          ? 'Two-Eyed Jack (Wild) — click any open space on the board'
-          : parseCard(selectedCard).jackType === 'one-eyed'
-            ? 'One-Eyed Jack — click an opponent chip to remove it'
-            : `Click a highlighted ${selectedCard} space on the board`
+        : parseCard(selectedCard).isJoker
+          ? 'Joker — click any open corner on the board'
+          : parseCard(selectedCard).jackType === 'two-eyed'
+            ? 'Two-Eyed Jack (Wild) — click any open non-corner space'
+            : parseCard(selectedCard).jackType === 'one-eyed'
+              ? 'One-Eyed Jack — click an opponent chip to remove it'
+              : `Click a highlighted ${selectedCard} space on the board`
       : 'Select a card to highlight valid board spaces';
 
   const renderHandCard = (card, idx) => {
@@ -187,20 +196,21 @@ export default function GameScreen({
       <button
         key={`${card}_${idx}`}
         type="button"
-        className={`hand-card ${info.isRed ? 'is-red' : ''} ${isSelected ? 'is-selected' : ''} ${isDead ? 'is-dead' : ''} ${info.jackType ? `jack-${info.jackType}` : ''}`}
+        className={`hand-card ${info.isRed ? 'is-red' : ''} ${isSelected ? 'is-selected' : ''} ${isDead ? 'is-dead' : ''} ${info.isJoker ? 'is-joker-card' : ''} ${info.jackType ? `jack-${info.jackType}` : ''}`}
         onClick={() => setSelectedCardIdx(isSelected ? null : idx)}
       >
         <span className="hc-pip-tl">
-          <span className="hc-rank">{info.rank}</span>
+          <span className="hc-rank">{info.isJoker ? 'JKR' : info.rank}</span>
           <span className="hc-suit-sm">{info.symbol}</span>
         </span>
         <span className="hc-center">
-          {info.jackType === 'two-eyed' ? '👁👁' : info.jackType === 'one-eyed' ? '👁' : info.symbol}
+          {info.isJoker ? '🃏' : info.jackType === 'two-eyed' ? '👁👁' : info.jackType === 'one-eyed' ? '👁' : info.symbol}
         </span>
         <span className="hc-pip-br">
-          <span className="hc-rank">{info.rank}</span>
+          <span className="hc-rank">{info.isJoker ? 'JKR' : info.rank}</span>
           <span className="hc-suit-sm">{info.symbol}</span>
         </span>
+        {info.isJoker && <span className="hc-tag joker">CORNER</span>}
         {info.jackType === 'two-eyed' && <span className="hc-tag wild">WILD</span>}
         {info.jackType === 'one-eyed' && <span className="hc-tag remove">REM</span>}
         {isDead && <span className="hc-tag dead">DEAD</span>}
@@ -296,9 +306,10 @@ export default function GameScreen({
           ))}
         </div>
         <div className="mobile-subbar-right">
-          <div className="ms-jacks" title="Jacks Left (2-Eye Wild / 1-Eye Remove)">
+          <div className="ms-jacks" title="Specials Left: 2-Eye Wild / 1-Eye Remove / Jokers">
             <span>2E:{doc.jacksStats?.twoEyedLeft ?? 4}</span>
             <span>1E:{doc.jacksStats?.oneEyedLeft ?? 4}</span>
+            <span>JK:{doc.jacksStats?.jokersLeft ?? 4}</span>
           </div>
           <div className="ms-deck" title="Cards remaining in deck">
             <Layers size={12} />
@@ -387,6 +398,10 @@ export default function GameScreen({
                 <span className="jt-badge rem">1-Eye Rem</span>
                 <span><strong>{doc.jacksStats?.oneEyedLeft ?? 4}</strong> left • {doc.jacksStats?.oneEyedUsed ?? 0} used</span>
               </div>
+              <div className="jt-row">
+                <span className="jt-badge joker">Jokers</span>
+                <span><strong>{doc.jacksStats?.jokersLeft ?? 4}</strong> left • {doc.jacksStats?.jokersUsed ?? 0} used</span>
+              </div>
             </div>
 
             {doc.lastMove ? (
@@ -401,7 +416,9 @@ export default function GameScreen({
                       ? '(Removed chip)'
                       : doc.lastMove.actionType === 'wild'
                         ? '(Wild)'
-                        : ''}
+                        : doc.lastMove.actionType === 'joker'
+                          ? '(Corner)'
+                          : ''}
                   </>
                 )}
               </div>
@@ -474,6 +491,7 @@ export default function GameScreen({
             <div className="jacks-legend-mini">
               <div><span className="jl-dot wild">J♦ / J♣</span> Two-Eyed = Wild</div>
               <div><span className="jl-dot rem">J♠ / J♥</span> One-Eyed = Remove</div>
+              <div><span className="jl-dot joker">JOKER</span> Claim Any Open Corner</div>
             </div>
           </div>
         </aside>
@@ -526,16 +544,38 @@ export default function GameScreen({
       )}
 
       {jackShowcase && (
-        <div className={`seq-jack-showcase is-${jackShowcase.actionType}`}>
+        <div
+          key={jackShowcase.id}
+          className={`seq-jack-showcase is-${jackShowcase.actionType} ${jackShowcase.isPowerup ? 'is-powerup' : 'is-normal'}`}
+        >
+          {jackShowcase.isPowerup && (
+            <>
+              <span className="powerup-rays" aria-hidden="true" />
+              <span className="powerup-orbit" aria-hidden="true" />
+            </>
+          )}
           <div className={`sjs-card ${parseCard(jackShowcase.card).isRed ? 'is-red' : ''}`}>
-            <span>{jackShowcase.card}</span>
+            <span>{jackShowcase.card === 'JOKER' ? '🃏' : jackShowcase.card}</span>
           </div>
           <div className="sjs-info">
             <div className="sjs-title">
-              {jackShowcase.actionType === 'wild' ? 'TWO-EYED JACK • WILD!' : 'ONE-EYED JACK • REMOVED!'}
+              {jackShowcase.actionType === 'joker'
+                ? 'JOKER • CORNER CLAIMED!'
+                : jackShowcase.actionType === 'wild'
+                  ? 'TWO-EYED JACK • WILD!'
+                  : jackShowcase.actionType === 'remove'
+                    ? 'ONE-EYED JACK • REMOVED!'
+                    : `${jackShowcase.card} PLAYED`}
             </div>
             <div className="sjs-sub">
-              {jackShowcase.playerName} {jackShowcase.actionType === 'wild' ? 'placed a wild chip' : 'removed an opponent chip'}
+              {jackShowcase.playerName || 'Player'}{' '}
+              {jackShowcase.actionType === 'joker'
+                ? 'claimed a corner'
+                : jackShowcase.actionType === 'wild'
+                  ? 'placed a wild chip'
+                  : jackShowcase.actionType === 'remove'
+                    ? 'removed an opponent chip'
+                    : 'placed a chip'}
             </div>
           </div>
         </div>

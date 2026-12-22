@@ -31,6 +31,10 @@ function isJack(card) {
   return card && card.startsWith('J');
 }
 
+function isJoker(card) {
+  return card === 'JOKER';
+}
+
 function isCorner(r, c) {
   return (r === 0 || r === 9) && (c === 0 || c === 9);
 }
@@ -73,6 +77,10 @@ function createDoubleDeck() {
       }
     }
   }
+  // Add 4 Jokers (each Joker claims any open corner)
+  for (let j = 0; j < 4; j++) {
+    deck.push('JOKER');
+  }
   return shuffle(deck);
 }
 
@@ -86,6 +94,9 @@ function cellKey(r, c) {
 
 function isCardDead(card, chips) {
   if (!card || isJack(card)) return false;
+  if (isJoker(card)) {
+    return [[0, 0], [0, 9], [9, 0], [9, 9]].every(([r, c]) => chips[r][c] !== null);
+  }
   for (let r = 0; r < 10; r++) {
     for (let c = 0; c < 10; c++) {
       if (BOARD_LAYOUT[r][c] === card && chips[r][c] === null) {
@@ -99,6 +110,15 @@ function isCardDead(card, chips) {
 function getValidTargets(card, playerTeam, chips, lockedCells) {
   const targets = [];
   if (!card) return targets;
+
+  if (isJoker(card)) {
+    for (const [r, c] of [[0, 0], [0, 9], [9, 0], [9, 9]]) {
+      if (chips[r][c] === null) {
+        targets.push({ r, c });
+      }
+    }
+    return targets;
+  }
 
   if (isTwoEyedJack(card)) {
     for (let r = 0; r < 10; r++) {
@@ -114,7 +134,6 @@ function getValidTargets(card, playerTeam, chips, lockedCells) {
   if (isOneEyedJack(card)) {
     for (let r = 0; r < 10; r++) {
       for (let c = 0; c < 10; c++) {
-        if (isCorner(r, c)) continue;
         const occupant = chips[r][c];
         if (occupant !== null && occupant !== playerTeam && !lockedCells.has(cellKey(r, c))) {
           targets.push({ r, c });
@@ -161,7 +180,7 @@ function detectNewSequences(chips, existingSequences, teamId) {
         for (let k = 0; k < 5; k++) {
           const cr = r + k * dr;
           const cc = c + k * dc;
-          if (!isCorner(cr, cc) && chips[cr][cc] !== teamId) {
+          if (chips[cr][cc] !== teamId) {
             valid = false;
             break;
           }
@@ -202,7 +221,7 @@ function getLockedCellsSet(sequences) {
   const locked = new Set();
   for (const seq of sequences) {
     for (const [r, c] of seq.cells) {
-      if (!isCorner(r, c)) locked.add(cellKey(r, c));
+      locked.add(cellKey(r, c));
     }
   }
   return locked;
@@ -317,7 +336,7 @@ function applyPlayCard(doc, room, playerId, cardIndex, row, col) {
   if (!hand || cardIndex < 0 || cardIndex >= hand.length) return { ok: false, error: 'Invalid card' };
   const card = hand[cardIndex];
 
-  if (row < 0 || row >= 10 || col < 0 || col >= 10 || isCorner(row, col)) {
+  if (row < 0 || row >= 10 || col < 0 || col >= 10) {
     return { ok: false, error: 'Invalid board cell' };
   }
 
@@ -336,7 +355,7 @@ function applyPlayCard(doc, room, playerId, cardIndex, row, col) {
     removedTeam = doc.chips[row][col];
     doc.chips[row][col] = null;
   } else {
-    actionType = isTwoEyedJack(card) ? 'wild' : 'place';
+    actionType = isJoker(card) ? 'joker' : isTwoEyedJack(card) ? 'wild' : 'place';
     doc.chips[row][col] = player.team;
   }
 
@@ -418,7 +437,7 @@ function scoreCellForTeam(chips, r, c, teamId) {
         const cc = sc + k * dc;
         if (cr === r && cc === c) {
           own++;
-        } else if (isCorner(cr, cc) || chips[cr][cc] === teamId) {
+        } else if (chips[cr][cc] === teamId) {
           own++;
         } else if (chips[cr][cc] !== null) {
           blocked = true;
@@ -500,9 +519,11 @@ function sanitizeDocForPlayer(doc, playerId) {
   }
   let twoEyedUsed = 0;
   let oneEyedUsed = 0;
+  let jokersUsed = 0;
   for (const c of doc.discardPile || []) {
     if (isTwoEyedJack(c)) twoEyedUsed++;
     else if (isOneEyedJack(c)) oneEyedUsed++;
+    else if (isJoker(c)) jokersUsed++;
   }
   return {
     phase: doc.phase,
@@ -519,6 +540,8 @@ function sanitizeDocForPlayer(doc, playerId) {
       twoEyedLeft: Math.max(0, 4 - twoEyedUsed),
       oneEyedUsed,
       oneEyedLeft: Math.max(0, 4 - oneEyedUsed),
+      jokersUsed,
+      jokersLeft: Math.max(0, 4 - jokersUsed),
     },
     myHand: doc.hands[playerId] || [],
     handCounts,
@@ -543,6 +566,7 @@ module.exports = {
   isTwoEyedJack,
   isOneEyedJack,
   isJack,
+  isJoker,
   isCorner,
   isCardDead,
   getValidTargets,

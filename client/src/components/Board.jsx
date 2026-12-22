@@ -75,7 +75,7 @@ export default function Board({
               if (isTarget) {
                 classes.push('is-target');
                 if (cardInfo?.jackType === 'one-eyed') classes.push('is-target-remove');
-                else if (cardInfo?.jackType === 'two-eyed') classes.push('is-target-wild');
+                else if (cardInfo?.jackType === 'two-eyed' || cardInfo?.isJoker) classes.push('is-target-wild');
               } else if (hasSpotlight && !corner) {
                 classes.push('is-dimmed');
               }
@@ -111,7 +111,7 @@ export default function Board({
                     </div>
                   )}
 
-                  {occupant !== null && !corner && flyingCellKey !== key && (
+                  {occupant !== null && flyingCellKey !== key && (
                     <div
                       className={`seq-chip chip-team-${occupant} ${isLastMove ? 'chip-pop' : ''} ${isInSequence ? 'chip-locked' : ''}`}
                       style={{
@@ -126,7 +126,7 @@ export default function Board({
                     </div>
                   )}
 
-                  {isLastMove && (lastMove.actionType === 'wild' || lastMove.actionType === 'remove') && (
+                  {isLastMove && (lastMove.actionType === 'wild' || lastMove.actionType === 'remove' || lastMove.actionType === 'joker') && (
                     <span className={`cell-jack-vfx ${lastMove.actionType}`} aria-hidden="true" />
                   )}
                 </button>

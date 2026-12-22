@@ -41,13 +41,14 @@ export const SUIT_SYMBOLS = {
 };
 
 export function parseCard(card) {
-  if (!card || card === 'FREE') return { rank: 'FREE', suit: '', symbol: '★', isRed: false, isJack: false, jackType: null };
+  if (!card || card === 'FREE') return { rank: 'FREE', suit: '', symbol: '★', isRed: false, isJack: false, isJoker: false, jackType: null };
+  if (card === 'JOKER') return { rank: 'JOKER', suit: 'JOKER', symbol: '🃏', isRed: false, isJack: false, isJoker: true, jackType: null };
   const suit = card.slice(-1);
   const rank = card.slice(0, -1);
   const isRed = suit === 'H' || suit === 'D';
   const isJack = rank === 'J';
   const jackType = isJack ? (suit === 'D' || suit === 'C' ? 'two-eyed' : 'one-eyed') : null;
-  return { rank, suit, symbol: SUIT_SYMBOLS[suit] || '', isRed, isJack, jackType };
+  return { rank, suit, symbol: SUIT_SYMBOLS[suit] || '', isRed, isJack, isJoker: false, jackType };
 }
 
 export function isCorner(r, c) {
@@ -59,11 +60,18 @@ export function getValidTargetsClient(card, myTeam, chips, sequences) {
   const locked = new Set();
   for (const seq of sequences || []) {
     for (const [r, c] of seq.cells) {
-      if (!isCorner(r, c)) locked.add(`${r},${c}`);
+      locked.add(`${r},${c}`);
     }
   }
-  const { isJack, jackType } = parseCard(card);
+  const { isJack, isJoker, jackType } = parseCard(card);
   const targets = new Set();
+
+  if (isJoker) {
+    for (const [r, c] of [[0, 0], [0, 9], [9, 0], [9, 9]]) {
+      if (chips[r][c] === null) targets.add(`${r},${c}`);
+    }
+    return targets;
+  }
 
   if (isJack && jackType === 'two-eyed') {
     for (let r = 0; r < 10; r++) {
@@ -77,7 +85,6 @@ export function getValidTargetsClient(card, myTeam, chips, sequences) {
   if (isJack && jackType === 'one-eyed') {
     for (let r = 0; r < 10; r++) {
       for (let c = 0; c < 10; c++) {
-        if (isCorner(r, c)) continue;
         const occ = chips[r][c];
         if (occ !== null && occ !== myTeam && !locked.has(`${r},${c}`)) {
           targets.add(`${r},${c}`);
@@ -98,7 +105,10 @@ export function getValidTargetsClient(card, myTeam, chips, sequences) {
 }
 
 export function isCardDeadClient(card, chips) {
-  if (!card || card.startsWith('J')) return false;
+  if (!card || card.startsWith('J') && card !== 'JOKER') return false;
+  if (card === 'JOKER') {
+    return [[0, 0], [0, 9], [9, 0], [9, 9]].every(([r, c]) => chips[r][c] !== null);
+  }
   for (let r = 0; r < 10; r++) {
     for (let c = 0; c < 10; c++) {
       if (BOARD_LAYOUT[r][c] === card && chips[r][c] === null) return false;
