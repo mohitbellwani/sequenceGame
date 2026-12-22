@@ -191,15 +191,11 @@ export default function GameScreen({
           <div className="room-chip-badge">Room {room.code}</div>
           <div className="mobile-only mobile-turn-badge" style={{ borderColor: TEAM_META[currentPlayer?.team || 0]?.color }}>
             <span className="turn-dot" style={{ background: TEAM_META[currentPlayer?.team || 0]?.color }} />
-            <span>{isMyTurn ? 'YOUR TURN' : currentPlayer?.name?.split(' ')[0] || 'Wait'}</span>
-          </div>
-          <div className="mobile-only mobile-deck-badge" title="Cards remaining in deck">
-            <Layers size={12} />
-            <span>{doc.deckCount}</span>
+            <span>{isMyTurn ? 'YOUR TURN' : `${currentPlayer?.name?.split(' ')[0] || 'Opponent'}'s Turn`}</span>
           </div>
         </div>
 
-        <div className="game-scores-bar">
+        <div className="game-scores-bar desktop-only">
           {teamSeqCounts.map(({ meta, count }) => (
             <div
               key={meta.id}
@@ -249,6 +245,33 @@ export default function GameScreen({
           </button>
         </div>
       </header>
+
+      {/* Clean Mobile Sub-Bar: Team Scores + Deck Countdown + Chip Holder */}
+      <div className="mobile-subbar mobile-only-block">
+        <div className="mobile-subbar-scores">
+          {teamSeqCounts.map(({ meta, count }) => (
+            <div
+              key={meta.id}
+              className={`ms-score-item ${meta.id === myTeam ? 'is-mine' : ''}`}
+            >
+              <span className="score-dot" style={{ background: meta.bg }} />
+              <span className="ms-name">{meta.name}</span>
+              <strong className="ms-val">{count}/{doc.sequencesToWin}</strong>
+            </div>
+          ))}
+        </div>
+        <div className="mobile-subbar-right">
+          <div className="ms-deck" title="Cards remaining in deck">
+            <Layers size={12} />
+            <span>{doc.deckCount} left</span>
+          </div>
+          <div id="seq-chip-holder-mobile" className="chip-holder-tray is-mini" title="Your Team Chip Holder">
+            <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
+            <span className="holder-chip c2" style={{ background: TEAM_META[myTeam]?.bg }} />
+            <span className="holder-chip c3" style={{ background: TEAM_META[myTeam]?.bg }} />
+          </div>
+        </div>
+      </div>
 
       {error && <div className="seq-error-toast">{error}</div>}
 
@@ -387,11 +410,6 @@ export default function GameScreen({
       {/* Mobile Bottom Hand Dock */}
       <footer className="hand-dock mobile-only-block">
         <div className="hand-status-row">
-          <div id="seq-chip-holder-mobile" className="chip-holder-tray is-mini" title="Your Team Chip Holder">
-            <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
-            <span className="holder-chip c2" style={{ background: TEAM_META[myTeam]?.bg }} />
-            <span className="holder-chip c3" style={{ background: TEAM_META[myTeam]?.bg }} />
-          </div>
           <span className="hand-hint">{hintText}</span>
           {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
             <button

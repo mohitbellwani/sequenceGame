@@ -1790,36 +1790,70 @@ body,
     grid-template-columns: 1fr;
   }
   .game-topbar {
-    padding: 6px 8px;
-    gap: 5px;
+    padding: 8px 12px;
+    gap: 8px;
   }
-  .topbar-left {
-    gap: 5px;
+  .mobile-turn-badge {
+    padding: 5px 11px;
+    font-size: 12px;
   }
-  .game-scores-bar {
+  .mobile-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: rgba(5, 10, 18, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .mobile-subbar-scores {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ms-score-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .ms-score-item.is-mine {
+    color: #fff;
+  }
+  .ms-name {
+    font-weight: 600;
+  }
+  .ms-val {
+    font-weight: 800;
+  }
+  .mobile-subbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ms-deck {
+    display: inline-flex;
+    align-items: center;
     gap: 4px;
-  }
-  .score-pill {
-    padding: 3px 6px;
     font-size: 11px;
-    gap: 4px;
-  }
-  .score-name {
-    display: none;
+    font-weight: 700;
+    color: #fde68a;
   }
   .game-top-actions {
-    gap: 4px;
+    gap: 6px;
   }
   .seq-voice-ctl {
-    padding: 5px 7px;
+    padding: 6px 9px;
   }
   .game-arena {
     display: flex;
     justify-content: center;
-    padding: 2px 3px;
+    padding: 4px 4px;
   }
   .seq-board-wrap {
-    width: min(calc(100vw - 6px), calc(100dvh - 152px));
+    width: min(calc(100vw - 8px), calc(100dvh - 186px));
     padding: 4px;
     border-width: 2px;
     border-radius: 10px;
