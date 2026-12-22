@@ -477,11 +477,11 @@ function chooseBotAction(doc, room, botId) {
 
         // Save 2-eyed Jack unless it completes a sequence or scores very high
         if (isTwoEyedJack(card) && myEval.bestLine < 5) {
-          score -= 350;
+          score -= 420;
         }
       }
-      // Small tie-breaker noise
-      score += Math.random() * 5;
+      // Natural human-like variance so bot games feel fair & fun
+      score += Math.random() * 140;
       if (score > bestScore) {
         bestScore = score;
         bestMove = { type: 'play', cardIndex: i, r, c };

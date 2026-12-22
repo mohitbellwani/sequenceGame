@@ -37,6 +37,7 @@ export default function Board({
   lastMove,
   selectedCard,
   isMyTurn,
+  flyingCellKey,
   onCellClick,
 }) {
   const sequenceCellMap = useMemo(() => {
@@ -110,7 +111,7 @@ export default function Board({
                     </div>
                   )}
 
-                  {occupant !== null && !corner && (
+                  {occupant !== null && !corner && flyingCellKey !== key && (
                     <div
                       className={`seq-chip chip-team-${occupant} ${isLastMove ? 'chip-pop' : ''} ${isInSequence ? 'chip-locked' : ''}`}
                       style={{

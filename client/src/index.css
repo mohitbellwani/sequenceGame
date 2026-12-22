@@ -1429,20 +1429,17 @@ body,
   border: 2px solid rgba(255, 255, 255, 0.92);
   pointer-events: none;
   z-index: 95;
-  animation: flyChipToBoard 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+  animation: flyChipToBoard 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes flyChipToBoard {
   0% {
-    transform: translate(0, 0) scale(0.95);
-    opacity: 0.95;
-  }
-  55% {
-    transform: translate(calc(var(--fly-dx) * 0.58), calc(var(--fly-dy) * 0.58 - 22px)) scale(1.25);
-    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.88);
+    opacity: 0.92;
   }
   100% {
-    transform: translate(var(--fly-dx), var(--fly-dy)) scale(1);
+    transform: translate3d(var(--fly-dx), var(--fly-dy), 0) scale(1);
     opacity: 1;
   }
 }

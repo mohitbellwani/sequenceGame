@@ -119,6 +119,7 @@ export default function GameScreen({
         const id = Date.now();
         setFlyingChip({
           id,
+          cellKey: `${doc.lastMove.r},${doc.lastMove.c}`,
           team: doc.lastMove.team,
           fromX: hRect.left + hRect.width / 2,
           fromY: hRect.top + hRect.height / 2,
@@ -126,7 +127,7 @@ export default function GameScreen({
           dy: (tRect.top + tRect.height / 2) - (hRect.top + hRect.height / 2),
           size: Math.max(22, tRect.width * 0.72),
         });
-        const timer = setTimeout(() => setFlyingChip(null), 380);
+        const timer = setTimeout(() => setFlyingChip(null), 340);
         return () => {
           clearTimeout(timer);
           if (bTimer) clearTimeout(bTimer);
@@ -419,6 +420,7 @@ export default function GameScreen({
             lastMove={doc.lastMove}
             selectedCard={selectedCard}
             isMyTurn={isMyTurn}
+            flyingCellKey={flyingChip?.cellKey}
             onCellClick={handleCellClick}
           />
         </div>
