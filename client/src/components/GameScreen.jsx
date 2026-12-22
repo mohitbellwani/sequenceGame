@@ -10,6 +10,7 @@ import {
   X,
   Layers,
   Sparkles,
+  Eye,
 } from 'lucide-react';
 import Board from './Board';
 import VoiceBar from './VoiceBar';
@@ -40,8 +41,10 @@ export default function GameScreen({
   const [seqBanner, setSeqBanner] = useState(null);
 
   const me = room.players.find((p) => p.id === you);
-  const myTeam = me ? me.team : 0;
-  const isMyTurn = doc.currentTurnPlayerId === you;
+  const isObserver = Boolean(me?.isObserver || me?.team === -1);
+  const myTeam = me && me.team >= 0 ? me.team : 0;
+  const isMyTurn = !isObserver && doc.currentTurnPlayerId === you;
+  const observers = room.players.filter((p) => p.isObserver || p.team < 0);
   const currentPlayer = room.players.find((p) => p.id === doc.currentTurnPlayerId);
   const myHand = doc.myHand || [];
 
@@ -189,9 +192,15 @@ export default function GameScreen({
             <span>SEQUENCE</span>
           </div>
           <div className="room-chip-badge">Room {room.code}</div>
-          <div className="mobile-only mobile-turn-badge" style={{ borderColor: TEAM_META[currentPlayer?.team || 0]?.color }}>
-            <span className="turn-dot" style={{ background: TEAM_META[currentPlayer?.team || 0]?.color }} />
-            <span>{isMyTurn ? 'YOUR TURN' : `${currentPlayer?.name?.split(' ')[0] || 'Opponent'}'s Turn`}</span>
+          <div className="mobile-only mobile-turn-badge" style={{ borderColor: isObserver ? '#94a3b8' : TEAM_META[currentPlayer?.team || 0]?.color }}>
+            <span className="turn-dot" style={{ background: isObserver ? '#94a3b8' : TEAM_META[currentPlayer?.team || 0]?.color }} />
+            <span>
+              {isObserver
+                ? `Observing • ${currentPlayer?.name?.split(' ')[0] || 'Match'}`
+                : isMyTurn
+                  ? 'YOUR TURN'
+                  : `${currentPlayer?.name?.split(' ')[0] || 'Opponent'}'s Turn`}
+            </span>
           </div>
         </div>
 
@@ -371,33 +380,47 @@ export default function GameScreen({
         <aside className="game-right-panel desktop-only">
           <div className="seq-panel hand-panel-desktop">
             <div className="hand-panel-head">
-              <span className="side-title" style={{ margin: 0 }}>Your Hand ({myHand.length})</span>
-              <div id="seq-chip-holder" className="chip-holder-tray" title="Your Team Chip Holder">
-                <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
-                <span className="holder-chip c2" style={{ background: TEAM_META[myTeam]?.bg }} />
-                <span className="holder-chip c3" style={{ background: TEAM_META[myTeam]?.bg }} />
-                <span className="holder-label" style={{ color: TEAM_META[myTeam]?.color }}>{TEAM_META[myTeam]?.name}</span>
+              <span className="side-title" style={{ margin: 0 }}>
+                {isObserver ? 'Observer Mode' : `Your Hand (${myHand.length})`}
+              </span>
+              {!isObserver ? (
+                <div id="seq-chip-holder" className="chip-holder-tray" title="Your Team Chip Holder">
+                  <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
+                  <span className="holder-chip c2" style={{ background: TEAM_META[myTeam]?.bg }} />
+                  <span className="holder-chip c3" style={{ background: TEAM_META[myTeam]?.bg }} />
+                  <span className="holder-label" style={{ color: TEAM_META[myTeam]?.color }}>{TEAM_META[myTeam]?.name}</span>
+                </div>
+              ) : (
+                <span className="observer-pill"><Eye size={13} /> Spectating</span>
+              )}
+            </div>
+
+            {isObserver ? (
+              <div className="desktop-hint-box">
+                You are observing this match live. You can watch all moves, scores, and join party voice chat!
               </div>
-            </div>
+            ) : (
+              <>
+                <div className={`desktop-hint-box ${isMyTurn ? 'is-active' : ''}`}>
+                  {hintText}
+                </div>
 
-            <div className={`desktop-hint-box ${isMyTurn ? 'is-active' : ''}`}>
-              {hintText}
-            </div>
+                {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
+                  <button
+                    type="button"
+                    className="seq-btn seq-btn-accent seq-btn-lg"
+                    onClick={() => handleDeadReplace(selectedCardIdx)}
+                  >
+                    <RefreshCw size={15} />
+                    <span>Replace Dead Card</span>
+                  </button>
+                )}
 
-            {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
-              <button
-                type="button"
-                className="seq-btn seq-btn-accent seq-btn-lg"
-                onClick={() => handleDeadReplace(selectedCardIdx)}
-              >
-                <RefreshCw size={15} />
-                <span>Replace Dead Card</span>
-              </button>
+                <div className="hand-grid-desktop">
+                  {myHand.map((card, idx) => renderHandCard(card, idx))}
+                </div>
+              </>
             )}
-
-            <div className="hand-grid-desktop">
-              {myHand.map((card, idx) => renderHandCard(card, idx))}
-            </div>
 
             <div className="jacks-legend-mini">
               <div><span className="jl-dot wild">J♦ / J♣</span> Two-Eyed = Wild</div>
@@ -409,22 +432,31 @@ export default function GameScreen({
 
       {/* Mobile Bottom Hand Dock */}
       <footer className="hand-dock mobile-only-block">
-        <div className="hand-status-row">
-          <span className="hand-hint">{hintText}</span>
-          {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
-            <button
-              type="button"
-              className="seq-btn seq-btn-accent seq-btn-xs"
-              onClick={() => handleDeadReplace(selectedCardIdx)}
-            >
-              <RefreshCw size={13} />
-              <span>Replace Dead Card</span>
-            </button>
-          )}
-        </div>
-        <div className="hand-cards">
-          {myHand.map((card, idx) => renderHandCard(card, idx))}
-        </div>
+        {isObserver ? (
+          <div className="observer-mobile-dock">
+            <Eye size={15} />
+            <span>Observing match live • {observers.length} spectator{observers.length === 1 ? '' : 's'}</span>
+          </div>
+        ) : (
+          <>
+            <div className="hand-status-row">
+              <span className="hand-hint">{hintText}</span>
+              {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
+                <button
+                  type="button"
+                  className="seq-btn seq-btn-accent seq-btn-xs"
+                  onClick={() => handleDeadReplace(selectedCardIdx)}
+                >
+                  <RefreshCw size={13} />
+                  <span>Replace Dead Card</span>
+                </button>
+              )}
+            </div>
+            <div className="hand-cards">
+              {myHand.map((card, idx) => renderHandCard(card, idx))}
+            </div>
+          </>
+        )}
       </footer>
 
       {flyingChip && (

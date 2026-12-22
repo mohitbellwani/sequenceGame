@@ -203,10 +203,14 @@ function broadcastRoom(entry) {
   scheduleSave();
 }
 
+function getActivePlayers(room) {
+  return (room.players || []).filter((p) => !p.isObserver && p.team >= 0);
+}
+
 function assignNextTeam(room) {
   const cfg = engine.MODE_CONFIGS[room.mode] || engine.MODE_CONFIGS['2p'];
   const counts = Array(cfg.teamCount).fill(0);
-  for (const p of room.players) {
+  for (const p of getActivePlayers(room)) {
     counts[p.team % cfg.teamCount]++;
   }
   let bestTeam = 0;
@@ -439,17 +443,16 @@ wss.on('connection', (ws) => {
         return;
       }
 
-      if (entry.doc && entry.doc.phase === 'playing') {
-        return sendWs(ws, { type: 'error', error: 'Game already in progress' });
-      }
-
       const cfg = engine.MODE_CONFIGS[entry.room.mode] || engine.MODE_CONFIGS['2p'];
-      if (entry.room.players.length >= cfg.maxPlayers) {
-        return sendWs(ws, { type: 'error', error: 'Room is full' });
-      }
+      const activeCount = getActivePlayers(entry.room).length;
+      const wantObserver = Boolean(msg.asObserver) || (entry.doc && entry.doc.phase === 'playing') || activeCount >= cfg.maxPlayers;
 
-      const team = assignNextTeam(entry.room);
-      entry.room.players.push({ id: reqId, name, team, isConnected: true });
+      if (wantObserver) {
+        entry.room.players.push({ id: reqId, name, team: -1, isObserver: true, isConnected: true });
+      } else {
+        const team = assignNextTeam(entry.room);
+        entry.room.players.push({ id: reqId, name, team, isObserver: false, isConnected: true });
+      }
       entry.sockets.set(ws, reqId);
       boundCode = code;
       boundPlayerId = reqId;
@@ -470,15 +473,24 @@ wss.on('connection', (ws) => {
       const mode = engine.MODE_CONFIGS[msg.mode] ? msg.mode : '2p';
       entry.room.mode = mode;
       const cfg = engine.MODE_CONFIGS[mode];
-      // Trim excess bots if new mode has fewer maxPlayers
-      while (entry.room.players.length > cfg.maxPlayers) {
-        const botIdx = entry.room.players.findIndex((p) => engine.isAiId(p.id));
+      // Trim excess bots first if new mode has fewer maxPlayers
+      while (getActivePlayers(entry.room).length > cfg.maxPlayers) {
+        const botIdx = entry.room.players.findIndex((p) => !p.isObserver && engine.isAiId(p.id));
         if (botIdx !== -1) entry.room.players.splice(botIdx, 1);
         else break;
       }
-      entry.room.players.forEach((p, idx) => {
-        p.team = idx % cfg.teamCount;
-      });
+      // If still more active humans than maxPlayers, move excess non-host players to Observer
+      let activeSeen = 0;
+      for (const p of entry.room.players) {
+        if (p.isObserver || p.team < 0) continue;
+        if (activeSeen >= cfg.maxPlayers && p.id !== entry.room.hostId) {
+          p.isObserver = true;
+          p.team = -1;
+        } else {
+          p.team = activeSeen % cfg.teamCount;
+          activeSeen++;
+        }
+      }
       broadcastRoom(entry);
       return;
     }
@@ -488,9 +500,24 @@ wss.on('connection', (ws) => {
       const targetId = msg.targetPlayerId && entry.room.hostId === boundPlayerId ? msg.targetPlayerId : boundPlayerId;
       const player = entry.room.players.find((p) => p.id === targetId);
       if (!player) return;
-      const cfg = engine.MODE_CONFIGS[entry.room.mode] || engine.MODE_CONFIGS['2p'];
+      if (engine.isAiId(player.id) && Number(msg.team) < 0) return;
+
       const team = Number(msg.team);
+      if (team === -1) {
+        player.isObserver = true;
+        player.team = -1;
+        broadcastRoom(entry);
+        return;
+      }
+
+      const cfg = engine.MODE_CONFIGS[entry.room.mode] || engine.MODE_CONFIGS['2p'];
       if (team >= 0 && team < cfg.teamCount) {
+        const teamCap = cfg.maxPlayers / cfg.teamCount;
+        const currentInTeam = getActivePlayers(entry.room).filter((p) => p.team === team && p.id !== player.id).length;
+        if (currentInTeam >= teamCap) {
+          return sendWs(ws, { type: 'error', error: 'That team is already full' });
+        }
+        player.isObserver = false;
         player.team = team;
         broadcastRoom(entry);
       }
@@ -501,11 +528,11 @@ wss.on('connection', (ws) => {
       if (entry.room.hostId !== boundPlayerId) return;
       if (entry.doc && entry.doc.phase === 'playing') return;
       const cfg = engine.MODE_CONFIGS[entry.room.mode] || engine.MODE_CONFIGS['2p'];
-      if (entry.room.players.length >= cfg.maxPlayers) return;
+      if (getActivePlayers(entry.room).length >= cfg.maxPlayers) return;
       const botName = engine.BOT_NAMES[(entry.aiCounter - 1) % engine.BOT_NAMES.length] + ' (Bot)';
       const botId = `ai_${entry.aiCounter++}_${Date.now().toString(36)}`;
       const team = assignNextTeam(entry.room);
-      entry.room.players.push({ id: botId, name: botName, team, isConnected: true });
+      entry.room.players.push({ id: botId, name: botName, team, isObserver: false, isConnected: true });
       broadcastRoom(entry);
       return;
     }
@@ -523,24 +550,25 @@ wss.on('connection', (ws) => {
     if (type === 'start_game') {
       if (entry.room.hostId !== boundPlayerId) return;
       const cfg = engine.MODE_CONFIGS[entry.room.mode] || engine.MODE_CONFIGS['2p'];
-      // Auto-fill bots if requested or validate exact player count
+      // Auto-fill bots if requested or validate exact active player count
       if (msg.autoFillBots) {
-        while (entry.room.players.length < cfg.maxPlayers) {
+        while (getActivePlayers(entry.room).length < cfg.maxPlayers) {
           const botName = engine.BOT_NAMES[(entry.aiCounter - 1) % engine.BOT_NAMES.length] + ' (Bot)';
           const botId = `ai_${entry.aiCounter++}_${Date.now().toString(36)}`;
           const team = assignNextTeam(entry.room);
-          entry.room.players.push({ id: botId, name: botName, team, isConnected: true });
+          entry.room.players.push({ id: botId, name: botName, team, isObserver: false, isConnected: true });
         }
       }
-      if (entry.room.players.length !== cfg.maxPlayers) {
+      const activePlayers = getActivePlayers(entry.room);
+      if (activePlayers.length !== cfg.maxPlayers) {
         return sendWs(ws, {
           type: 'error',
-          error: `Need ${cfg.maxPlayers} players for ${cfg.label} (currently ${entry.room.players.length}). Add bots or wait for players.`,
+          error: `Need ${cfg.maxPlayers} players for ${cfg.label} (currently ${activePlayers.length}). Add bots or wait for players.`,
         });
       }
       // Verify each team has equal players
       const counts = Array(cfg.teamCount).fill(0);
-      entry.room.players.forEach((p) => counts[p.team % cfg.teamCount]++);
+      activePlayers.forEach((p) => counts[p.team % cfg.teamCount]++);
       const expectedPerTeam = cfg.maxPlayers / cfg.teamCount;
       if (counts.some((c) => c !== expectedPerTeam)) {
         return sendWs(ws, {

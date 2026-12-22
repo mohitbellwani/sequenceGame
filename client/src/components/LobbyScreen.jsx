@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, Bot, Play, LogOut, UserMinus, Sparkles, BookOpen } from 'lucide-react';
+import { Copy, Check, Bot, Play, LogOut, UserMinus, Sparkles, BookOpen, Eye } from 'lucide-react';
 import { MODE_OPTIONS, TEAM_META } from '../utils/constants';
 import VoiceBar from './VoiceBar';
 
@@ -28,13 +28,18 @@ export default function LobbyScreen({
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const activePlayers = room.players.filter((p) => !p.isObserver && p.team >= 0);
+  const observers = room.players.filter((p) => p.isObserver || p.team < 0);
+  const me = room.players.find((p) => p.id === you);
+  const amObserver = Boolean(me?.isObserver || me?.team < 0);
+
   const teams = Array.from({ length: modeCfg.teamCount }, (_, t) => ({
     meta: TEAM_META[t],
-    players: room.players.filter((p) => p.team === t),
+    players: activePlayers.filter((p) => p.team === t),
   }));
 
   const isBalanced =
-    room.players.length === modeCfg.maxPlayers &&
+    activePlayers.length === modeCfg.maxPlayers &&
     teams.every((t) => t.players.length === expectedPerTeam);
 
   return (
@@ -88,7 +93,7 @@ export default function LobbyScreen({
 
           <div className="lobby-seat-counter">
             <span>Seats Filled</span>
-            <strong>{room.players.length} / {modeCfg.maxPlayers}</strong>
+            <strong>{activePlayers.length} / {modeCfg.maxPlayers}</strong>
           </div>
         </div>
 
@@ -141,10 +146,52 @@ export default function LobbyScreen({
           ))}
         </div>
 
+        <div className="seq-panel observer-panel">
+          <div className="team-card-head" style={{ marginBottom: observers.length > 0 ? 10 : 0 }}>
+            <div className="team-title">
+              <Eye size={15} style={{ color: '#94a3b8' }} />
+              <span>Observers ({observers.length})</span>
+            </div>
+            {!amObserver && (
+              <button
+                type="button"
+                className="seq-btn seq-btn-xs"
+                onClick={() => onSwitchTeam(-1)}
+              >
+                Watch as Observer
+              </button>
+            )}
+          </div>
+          {observers.length > 0 && (
+            <div className="observer-list">
+              {observers.map((o) => (
+                <div key={o.id} className="lobby-player">
+                  <div className="lp-info">
+                    <Eye size={13} style={{ color: '#94a3b8' }} />
+                    <span className="lp-name">{o.name}</span>
+                    {o.id === you && <span className="you-badge">YOU</span>}
+                    {o.id === room.hostId && <span className="host-badge">HOST</span>}
+                  </div>
+                  {isHost && o.id !== you && (
+                    <button
+                      type="button"
+                      className="seq-icon-btn"
+                      onClick={() => onRemovePlayer(o.id)}
+                      title="Remove observer"
+                    >
+                      <UserMinus size={14} />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <div className="lobby-footer">
           {isHost ? (
             <>
-              {room.players.length < modeCfg.maxPlayers && (
+              {activePlayers.length < modeCfg.maxPlayers && (
                 <button type="button" className="seq-btn seq-btn-ghost seq-btn-lg" onClick={onAddBot}>
                   <Bot size={17} />
                   <span>Add AI Bot</span>

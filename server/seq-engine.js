@@ -219,18 +219,19 @@ function drawCard(doc) {
 
 function startGame(room) {
   const cfg = MODE_CONFIGS[room.mode] || MODE_CONFIGS['2p'];
+  const activePlayers = room.players.filter((p) => !p.isObserver && p.team >= 0);
   const deck = createDoubleDeck();
   const hands = {};
-  for (const p of room.players) {
+  for (const p of activePlayers) {
     hands[p.id] = [];
     for (let i = 0; i < cfg.handSize; i++) {
       hands[p.id].push(deck.pop());
     }
   }
 
-  // Order players in round-robin team interleaving (e.g. Team0, Team1, Team0, Team1...)
+  // Order active players in round-robin team interleaving (e.g. Team0, Team1, Team0, Team1...)
   const byTeam = Array.from({ length: cfg.teamCount }, () => []);
-  for (const p of room.players) {
+  for (const p of activePlayers) {
     byTeam[p.team % cfg.teamCount].push(p.id);
   }
   const turnOrder = [];
