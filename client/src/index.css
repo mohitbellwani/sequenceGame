@@ -1105,7 +1105,7 @@ body,
 }
 
 .mobile-only-block {
-  display: none;
+  display: none !important;
 }
 
 .side-title {
@@ -1499,7 +1499,11 @@ body,
     display: inline-flex;
   }
   .mobile-only-block {
-    display: flex;
+    display: flex !important;
+  }
+  .brand-mini span,
+  .room-chip-badge {
+    display: none;
   }
   .home-card-grid,
   .teams-grid.cols-2,
