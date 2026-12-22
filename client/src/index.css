@@ -1783,6 +1783,35 @@ body,
   .room-chip-badge {
     display: none;
   }
+  .home-topbar {
+    padding: 10px 14px;
+  }
+  .home-main {
+    padding: 4px 12px 24px;
+  }
+  .home-hero {
+    margin-bottom: 14px;
+  }
+  .home-hero p {
+    font-size: 12.5px;
+  }
+  .seq-panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .mode-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .mode-option:last-child {
+    grid-column: span 2;
+  }
+  .mode-option {
+    padding: 8px 10px;
+  }
+  .mode-sub {
+    font-size: 10px;
+  }
   .home-card-grid,
   .teams-grid.cols-2,
   .teams-grid.cols-3,
@@ -1853,69 +1882,81 @@ body,
     padding: 4px 4px;
   }
   .seq-board-wrap {
-    width: min(calc(100vw - 8px), calc(100dvh - 186px));
+    width: min(calc(100vw - 10px), calc(100dvh - 188px));
     padding: 4px;
-    border-width: 2px;
-    border-radius: 10px;
+    border-width: 1.5px;
+    border-color: rgba(251, 191, 36, 0.42);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #162032, #0b111c);
   }
   .seq-board-felt {
     padding: 2px;
-    border-radius: 7px;
+    border-radius: 8px;
   }
   .seq-board {
-    gap: 1.5px;
+    gap: 2px;
   }
   .seq-cell {
-    border-radius: 3px;
+    border-radius: 4px;
   }
+  /* Razor-sharp centered Rank + Suit on small phone cells (no cluttered corner pips) */
   .cell-pip-tl {
-    top: 1px;
-    left: 2px;
+    position: static;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0px;
+    line-height: 0.95;
   }
   .pip-rank {
-    font-size: 8.5px;
+    font-size: 10px;
+    font-weight: 800;
   }
   .pip-suit {
-    font-size: 7px;
+    font-size: 10px;
   }
   .cell-center-suit {
-    font-size: 12px;
+    display: none;
   }
   .hand-dock {
-    padding: 5px 6px 8px;
-    gap: 4px;
+    padding: 6px 8px 10px;
+    gap: 5px;
   }
   .hand-hint {
     font-size: 11px;
+    color: #94a3b8;
   }
   .hand-cards {
     width: 100%;
-    gap: 4px;
+    gap: 5px;
     justify-content: center;
     overflow-x: visible;
   }
   .hand-card {
     flex: 1 1 0;
     min-width: 0;
-    max-width: 54px;
-    height: 62px;
-    border-radius: 7px;
+    max-width: 56px;
+    height: 66px;
+    border-radius: 8px;
   }
+  /* Clean centered Rank + Suit on mobile hand cards */
   .hc-pip-tl {
-    top: 2px;
-    left: 3px;
+    position: static;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    line-height: 1;
   }
-  .hc-pip-br {
-    bottom: 2px;
-    right: 3px;
+  .hc-pip-br,
+  .hc-center {
+    display: none;
   }
   .hc-rank {
-    font-size: 10px;
+    font-size: 14px;
+    font-weight: 800;
   }
   .hc-suit-sm {
-    font-size: 8px;
-  }
-  .hc-center {
-    font-size: 16px;
+    font-size: 14px;
   }
 }
