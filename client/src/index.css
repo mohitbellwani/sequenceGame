@@ -841,11 +841,55 @@ body,
 }
 
 .board-stage {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   height: 100%;
   max-height: 100%;
+}
+
+.your-turn-floating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1.5px solid #34d399;
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+}
+
+.yt-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  animation: pulseTarget 1s ease-in-out infinite;
+}
+
+.hand-panel-desktop.is-my-turn-panel {
+  border-color: rgba(52, 211, 153, 0.65);
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.22), 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+
+.hand-dock.is-my-turn-dock {
+  border-top: 2px solid #34d399;
+  box-shadow: 0 -6px 24px rgba(16, 185, 129, 0.22);
+}
+
+.mobile-last-played {
+  font-size: 11px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 .seq-board-wrap {
@@ -1015,27 +1059,60 @@ body,
 
 .seq-chip {
   position: absolute;
-  width: 76%;
-  height: 76%;
+  width: 82%;
+  height: 82%;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(255, 255, 255, 0.88);
+  border: 3.5px solid var(--chip-color, #10b981);
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.14) 40%, rgba(15, 23, 42, 0.55) 100%);
+  box-shadow:
+    0 0 12px var(--chip-glow, rgba(16, 185, 129, 0.5)),
+    inset 0 0 10px var(--chip-glow, rgba(16, 185, 129, 0.45));
   pointer-events: none;
   z-index: 2;
 }
 
+.chip-team-0 {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 45%, rgba(16, 185, 129, 0.42) 100%);
+}
+
+.chip-team-1 {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 45%, rgba(59, 130, 246, 0.42) 100%);
+}
+
+.chip-team-2 {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.12) 45%, rgba(244, 63, 94, 0.42) 100%);
+}
+
+.cell-card-inner,
+.cell-joker-inner {
+  position: relative;
+  z-index: 3;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
 .chip-stripes {
   position: absolute;
-  inset: -2px;
+  inset: -3.5px;
   border-radius: 50%;
   background: repeating-conic-gradient(
-    rgba(255, 255, 255, 0.42) 0deg 15deg,
-    transparent 15deg 45deg
+    rgba(255, 255, 255, 0.65) 0deg 14deg,
+    transparent 14deg 45deg
   );
-  -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%);
-  mask: radial-gradient(circle, transparent 54%, #000 56%);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 65%);
+  mask: radial-gradient(circle, transparent 62%, #000 65%);
+}
+
+.chip-star {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: clamp(9px, 1.2vw, 13px);
+  color: #fef08a;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  z-index: 4;
 }
 
 .chip-ring {
@@ -1603,118 +1680,154 @@ body,
 
 .seq-jack-showcase {
   position: fixed;
-  top: 74px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 93;
+  inset: 0;
+  z-index: 94;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: rgba(10, 16, 28, 0.95);
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(4, 8, 16, 0.58);
+  backdrop-filter: blur(4px);
   pointer-events: none;
-  overflow: visible;
+  text-align: center;
 }
 
 .seq-jack-showcase.is-normal {
-  animation: cardToastFade 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  background: rgba(4, 8, 16, 0.35);
+  backdrop-filter: blur(2px);
+  animation: cardToastFade 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .seq-jack-showcase.is-powerup {
-  border-color: #fbbf24;
-  box-shadow: 0 0 32px rgba(251, 191, 36, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7);
-  animation: powerupToastPop 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.seq-jack-showcase.is-remove {
-  border-color: #f43f5e;
-  box-shadow: 0 0 32px rgba(244, 63, 94, 0.45), 0 14px 36px rgba(0, 0, 0, 0.7);
-}
-
-.seq-jack-showcase.is-joker {
-  border-color: #c084fc;
-  box-shadow: 0 0 34px rgba(192, 132, 252, 0.5), 0 14px 36px rgba(0, 0, 0, 0.7);
+  background: rgba(6, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+  animation: powerupToastPop 2.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .powerup-rays {
   position: absolute;
-  inset: -44px;
+  width: min(92vw, 680px);
+  height: min(92vw, 680px);
   border-radius: 50%;
   background: repeating-conic-gradient(
-    rgba(251, 191, 36, 0.32) 0deg 10deg,
-    transparent 10deg 24deg
+    rgba(251, 191, 36, 0.36) 0deg 10deg,
+    transparent 10deg 22deg
   );
-  -webkit-mask: radial-gradient(circle, #000 18%, transparent 70%);
-  mask: radial-gradient(circle, #000 18%, transparent 70%);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 68%);
+  mask: radial-gradient(circle, #000 12%, transparent 68%);
   pointer-events: none;
   z-index: -1;
-  animation: raysSpinExpand 1.9s linear forwards;
+  animation: raysSpinExpand 2.05s linear forwards;
 }
 
 .seq-jack-showcase.is-remove .powerup-rays {
   background: repeating-conic-gradient(
-    rgba(244, 63, 94, 0.34) 0deg 10deg,
-    transparent 10deg 24deg
+    rgba(244, 63, 94, 0.42) 0deg 10deg,
+    transparent 10deg 22deg
   );
 }
 
 .seq-jack-showcase.is-joker .powerup-rays {
   background: repeating-conic-gradient(
-    rgba(192, 132, 252, 0.36) 0deg 10deg,
-    transparent 10deg 24deg
+    rgba(192, 132, 252, 0.42) 0deg 10deg,
+    transparent 10deg 22deg
   );
 }
 
 .powerup-orbit {
   position: absolute;
-  inset: -8px;
-  border-radius: 20px;
-  border: 2px dashed rgba(254, 240, 138, 0.75);
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 3px dashed rgba(254, 240, 138, 0.85);
   pointer-events: none;
-  animation: orbitPulse 1.9s ease-out forwards;
+  animation: orbitPulse 2.05s ease-out forwards;
+}
+
+.sjs-card {
+  width: 92px;
+  height: 128px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #1e293b, #0f172a);
+  border: 2.5px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  color: #f8fafc;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+}
+
+.sjs-card.is-red {
+  color: #fb7185;
+}
+
+.sjs-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(22px, 4.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fde68a;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+}
+
+.seq-jack-showcase.is-remove .sjs-title {
+  color: #fda4af;
+}
+
+.seq-jack-showcase.is-joker .sjs-title {
+  color: #ddd6fe;
+}
+
+.sjs-sub {
+  font-size: clamp(14px, 2.5vw, 18px);
+  font-weight: 600;
+  color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
 @keyframes cardToastFade {
   0% {
-    transform: translate3d(-50%, 16px, 0) scale(0.9);
+    transform: scale(0.88);
     opacity: 0;
   }
-  18% {
-    transform: translate3d(-50%, 0, 0) scale(1);
+  16% {
+    transform: scale(1);
     opacity: 1;
   }
-  78% {
-    transform: translate3d(-50%, 0, 0) scale(1);
+  80% {
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    transform: translate3d(-50%, -10px, 0) scale(0.96);
+    transform: scale(0.96);
     opacity: 0;
   }
 }
 
 @keyframes powerupToastPop {
   0% {
-    transform: translate3d(-50%, 20px, 0) scale(0.82);
+    transform: scale(0.75);
     opacity: 0;
   }
   14% {
-    transform: translate3d(-50%, 0, 0) scale(1.06);
+    transform: scale(1.06);
     opacity: 1;
   }
   24% {
-    transform: translate3d(-50%, 0, 0) scale(1);
+    transform: scale(1);
     opacity: 1;
   }
-  82% {
-    transform: translate3d(-50%, 0, 0) scale(1);
+  84% {
+    transform: scale(1);
     opacity: 1;
   }
   100% {
-    transform: translate3d(-50%, -12px, 0) scale(0.95);
+    transform: scale(0.95);
     opacity: 0;
   }
 }

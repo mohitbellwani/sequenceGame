@@ -115,13 +115,12 @@ export default function Board({
                     <div
                       className={`seq-chip chip-team-${occupant} ${isLastMove ? 'chip-pop' : ''} ${isInSequence ? 'chip-locked' : ''}`}
                       style={{
-                        background: TEAM_META[occupant]?.bg,
-                        boxShadow: `0 4px 12px ${TEAM_META[occupant]?.glow || 'rgba(0,0,0,0.55)'}, inset 0 2px 3px rgba(255,255,255,0.4)`,
+                        '--chip-color': TEAM_META[occupant]?.color,
+                        '--chip-glow': TEAM_META[occupant]?.glow || 'rgba(0,0,0,0.55)',
                       }}
                     >
                       <span className="chip-stripes" />
                       <span className="chip-ring" />
-                      <span className="chip-sheen" />
                       {isInSequence && <span className="chip-star">★</span>}
                     </div>
                   )}

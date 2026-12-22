@@ -99,7 +99,7 @@ export default function GameScreen({
         isPowerup,
         ...doc.lastMove,
       });
-      jTimer = setTimeout(() => setJackShowcase(null), isPowerup ? 1900 : 1250);
+      jTimer = setTimeout(() => setJackShowcase(null), isPowerup ? 2050 : 1400);
     }
 
     if (doc.lastMove.actionType === 'place' || doc.lastMove.actionType === 'wild' || doc.lastMove.actionType === 'joker') {
@@ -429,7 +429,13 @@ export default function GameScreen({
         </aside>
 
         {/* Center Board Stage */}
-        <div className="board-stage">
+        <div className={`board-stage ${isMyTurn ? 'is-my-turn-stage' : ''}`}>
+          {isMyTurn && (
+            <div className="your-turn-floating-pill">
+              <span className="yt-pulse" />
+              <span>YOUR TURN — PLAY A CARD</span>
+            </div>
+          )}
           <Board
             chips={doc.chips}
             sequences={doc.sequences}
@@ -444,7 +450,7 @@ export default function GameScreen({
 
         {/* Right Hand & Action Panel (Desktop) */}
         <aside className="game-right-panel desktop-only">
-          <div className="seq-panel hand-panel-desktop">
+          <div className={`seq-panel hand-panel-desktop ${isMyTurn ? 'is-my-turn-panel' : ''}`}>
             <div className="hand-panel-head">
               <span className="side-title" style={{ margin: 0 }}>
                 {isObserver ? 'Observer Mode' : `Your Hand (${myHand.length})`}
@@ -498,7 +504,7 @@ export default function GameScreen({
       </main>
 
       {/* Mobile Bottom Hand Dock */}
-      <footer className="hand-dock mobile-only-block">
+      <footer className={`hand-dock mobile-only-block ${isMyTurn ? 'is-my-turn-dock' : ''}`}>
         {isObserver ? (
           <div className="observer-mobile-dock">
             <Eye size={15} />
@@ -507,6 +513,12 @@ export default function GameScreen({
         ) : (
           <>
             <div className="hand-status-row">
+              {doc.lastMove && (
+                <span className="mobile-last-played">
+                  Last: <strong>{doc.lastMove.playerName?.split(' ')[0] || 'Player'}</strong> →{' '}
+                  <span className="lm-card">{doc.lastMove.card === 'JOKER' ? '🃏' : doc.lastMove.card}</span>
+                </span>
+              )}
               <span className="hand-hint">{hintText}</span>
               {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
                 <button
