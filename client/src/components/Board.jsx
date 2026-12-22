@@ -88,6 +88,7 @@ export default function Board({
                 <button
                   key={key}
                   type="button"
+                  data-cell={key}
                   className={classes.join(' ')}
                   onClick={() => isTarget && onCellClick(r, c)}
                   disabled={!isTarget}

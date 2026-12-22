@@ -836,22 +836,24 @@ body,
 
 .seq-cell {
   position: relative;
-  border: 1px solid rgba(15, 23, 42, 0.22);
-  border-radius: 6px;
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 7px;
+  background: linear-gradient(165deg, rgba(24, 34, 52, 0.92), rgba(11, 17, 29, 0.96));
+  color: #f1f5f9;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: default;
-  transition: transform 0.12s ease, box-shadow 0.15s ease;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 5px rgba(0, 0, 0, 0.35);
 }
 
 .seq-cell.is-red {
-  color: #dc2626;
+  color: #fb7185;
 }
 
 .seq-cell.is-corner {
@@ -894,9 +896,10 @@ body,
 }
 
 .pip-rank {
-  font-size: clamp(8px, 1.25vw, 12px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(8.5px, 1.25vw, 12px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .pip-suit {
@@ -1299,31 +1302,91 @@ body,
   position: relative;
   min-width: 56px;
   height: 80px;
-  border-radius: 9px;
-  border: 1.5px solid rgba(15, 23, 42, 0.28);
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-  color: #0f172a;
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(160deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+  color: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.38);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   flex-shrink: 0;
 }
 
 .hand-card.is-red {
-  color: #dc2626;
+  color: #fb7185;
 }
 
 .hand-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.38);
 }
 
 .hand-card.is-selected {
-  transform: translateY(-9px);
+  transform: translateY(-10px);
   border-color: #fbbf24;
-  box-shadow: 0 10px 24px rgba(251, 191, 36, 0.5);
+  box-shadow: 0 12px 26px rgba(251, 191, 36, 0.42), 0 0 16px rgba(251, 191, 36, 0.35);
+}
+
+.chip-holder-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.chip-holder-tray.is-mini {
+  padding: 3px 6px;
+}
+
+.holder-chip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.holder-chip.c2,
+.holder-chip.c3 {
+  margin-left: -10px;
+}
+
+.holder-label {
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 2px;
+}
+
+.seq-flying-chip {
+  position: fixed;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+  z-index: 95;
+  animation: flyChipToBoard 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes flyChipToBoard {
+  0% {
+    transform: translate(0, 0) scale(0.95);
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate(calc(var(--fly-dx) * 0.58), calc(var(--fly-dy) * 0.58 - 22px)) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--fly-dx), var(--fly-dy)) scale(1);
+    opacity: 1;
+  }
 }
 
 .hc-pip-tl,

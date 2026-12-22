@@ -35,6 +35,7 @@ export default function GameScreen({
   const [selectedCardIdx, setSelectedCardIdx] = useState(null);
   const [sfxMuted, setSfxMuted] = useState(sfx.muted);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [flyingChip, setFlyingChip] = useState(null);
 
   const me = room.players.find((p) => p.id === you);
   const myTeam = me ? me.team : 0;
@@ -66,6 +67,32 @@ export default function GameScreen({
       sfx.playWildJack();
     } else {
       sfx.playChipPlace();
+    }
+
+    if (doc.lastMove.actionType !== 'remove') {
+      const desktopHolder = document.getElementById('seq-chip-holder');
+      const mobileHolder = document.getElementById('seq-chip-holder-mobile');
+      const holder =
+        desktopHolder && desktopHolder.getBoundingClientRect().width > 0
+          ? desktopHolder
+          : mobileHolder;
+      const target = document.querySelector(`[data-cell="${doc.lastMove.r},${doc.lastMove.c}"]`);
+      if (holder && target) {
+        const hRect = holder.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        const id = Date.now();
+        setFlyingChip({
+          id,
+          team: doc.lastMove.team,
+          fromX: hRect.left + hRect.width / 2,
+          fromY: hRect.top + hRect.height / 2,
+          dx: (tRect.left + tRect.width / 2) - (hRect.left + hRect.width / 2),
+          dy: (tRect.top + tRect.height / 2) - (hRect.top + hRect.height / 2),
+          size: Math.max(22, tRect.width * 0.72),
+        });
+        const timer = setTimeout(() => setFlyingChip(null), 420);
+        return () => clearTimeout(timer);
+      }
     }
   }, [doc.moveCount]);
 
@@ -306,9 +333,12 @@ export default function GameScreen({
           <div className="seq-panel hand-panel-desktop">
             <div className="hand-panel-head">
               <span className="side-title" style={{ margin: 0 }}>Your Hand ({myHand.length})</span>
-              <span className="my-team-tag" style={{ color: TEAM_META[myTeam]?.color }}>
-                {TEAM_META[myTeam]?.name} Team
-              </span>
+              <div id="seq-chip-holder" className="chip-holder-tray" title="Your Team Chip Holder">
+                <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
+                <span className="holder-chip c2" style={{ background: TEAM_META[myTeam]?.bg }} />
+                <span className="holder-chip c3" style={{ background: TEAM_META[myTeam]?.bg }} />
+                <span className="holder-label" style={{ color: TEAM_META[myTeam]?.color }}>{TEAM_META[myTeam]?.name}</span>
+              </div>
             </div>
 
             <div className={`desktop-hint-box ${isMyTurn ? 'is-active' : ''}`}>
@@ -341,6 +371,11 @@ export default function GameScreen({
       {/* Mobile Bottom Hand Dock */}
       <footer className="hand-dock mobile-only-block">
         <div className="hand-status-row">
+          <div id="seq-chip-holder-mobile" className="chip-holder-tray is-mini" title="Your Team Chip Holder">
+            <span className="holder-chip c1" style={{ background: TEAM_META[myTeam]?.bg }} />
+            <span className="holder-chip c2" style={{ background: TEAM_META[myTeam]?.bg }} />
+            <span className="holder-chip c3" style={{ background: TEAM_META[myTeam]?.bg }} />
+          </div>
           <span className="hand-hint">{hintText}</span>
           {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
             <button
@@ -357,6 +392,23 @@ export default function GameScreen({
           {myHand.map((card, idx) => renderHandCard(card, idx))}
         </div>
       </footer>
+
+      {flyingChip && (
+        <div
+          key={flyingChip.id}
+          className="seq-flying-chip"
+          style={{
+            left: flyingChip.fromX - flyingChip.size / 2,
+            top: flyingChip.fromY - flyingChip.size / 2,
+            width: flyingChip.size,
+            height: flyingChip.size,
+            background: TEAM_META[flyingChip.team]?.bg,
+            boxShadow: `0 0 20px ${TEAM_META[flyingChip.team]?.glow}`,
+            '--fly-dx': `${flyingChip.dx}px`,
+            '--fly-dy': `${flyingChip.dy}px`,
+          }}
+        />
+      )}
 
       {/* Mobile Drawer */}
       {drawerOpen && (

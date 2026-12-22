@@ -39,8 +39,10 @@ class SoundEngine {
   }
 
   playChipPlace() {
-    this.tone(420, 0.07, 'triangle', 0.15, 0);
-    this.tone(680, 0.06, 'sine', 0.08, 0.03);
+    // Soft whoosh + crisp ceramic casino chip clink
+    this.tone(240, 0.12, 'sine', 0.06, 0);
+    this.tone(920, 0.055, 'triangle', 0.16, 0.18);
+    this.tone(1380, 0.045, 'sine', 0.11, 0.2);
   }
 
   playWildJack() {
