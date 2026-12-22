@@ -146,6 +146,14 @@ export default function GameScreen({
             <span>SEQUENCE</span>
           </div>
           <div className="room-chip-badge">Room {room.code}</div>
+          <div className="mobile-only mobile-turn-badge" style={{ borderColor: TEAM_META[currentPlayer?.team || 0]?.color }}>
+            <span className="turn-dot" style={{ background: TEAM_META[currentPlayer?.team || 0]?.color }} />
+            <span>{isMyTurn ? 'YOUR TURN' : currentPlayer?.name?.split(' ')[0] || 'Wait'}</span>
+          </div>
+          <div className="mobile-only mobile-deck-badge" title="Cards remaining in deck">
+            <Layers size={12} />
+            <span>{doc.deckCount}</span>
+          </div>
         </div>
 
         <div className="game-scores-bar">
