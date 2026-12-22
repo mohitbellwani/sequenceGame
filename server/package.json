@@ -1,0 +1,13 @@
+{
+  "name": "sequence-game-server",
+  "version": "1.0.0",
+  "description": "Server-authoritative multiplayer Sequence board game engine and WebSocket server",
+  "main": "seq-server.js",
+  "scripts": {
+    "start": "node seq-server.js",
+    "test": "node test-engine.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
