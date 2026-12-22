@@ -263,8 +263,17 @@ export default function GameScreen({
                 className={`hand-card ${info.isRed ? 'is-red' : ''} ${isSelected ? 'is-selected' : ''} ${isDead ? 'is-dead' : ''} ${info.jackType ? `jack-${info.jackType}` : ''}`}
                 onClick={() => setSelectedCardIdx(isSelected ? null : idx)}
               >
-                <span className="hc-rank">{info.rank}</span>
-                <span className="hc-suit">{info.symbol}</span>
+                <span className="hc-pip-tl">
+                  <span className="hc-rank">{info.rank}</span>
+                  <span className="hc-suit-sm">{info.symbol}</span>
+                </span>
+                <span className="hc-center">
+                  {info.jackType === 'two-eyed' ? '👁👁' : info.jackType === 'one-eyed' ? '👁' : info.symbol}
+                </span>
+                <span className="hc-pip-br">
+                  <span className="hc-rank">{info.rank}</span>
+                  <span className="hc-suit-sm">{info.symbol}</span>
+                </span>
                 {info.jackType === 'two-eyed' && <span className="hc-tag wild">WILD</span>}
                 {info.jackType === 'one-eyed' && <span className="hc-tag remove">REM</span>}
                 {isDead && <span className="hc-tag dead">DEAD</span>}

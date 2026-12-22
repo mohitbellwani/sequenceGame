@@ -1,6 +1,40 @@
 import React, { useMemo } from 'react';
 import { BOARD_LAYOUT, TEAM_META, isCorner, parseCard } from '../utils/constants';
 
+function JokerEmblem() {
+  return (
+    <svg viewBox="0 0 48 48" className="joker-svg" aria-label="Joker Wild">
+      <defs>
+        <linearGradient id="jokerGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fef08a" />
+          <stop offset="50%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#b45309" />
+        </linearGradient>
+      </defs>
+      {/* Jester 3-point crown */}
+      <path
+        d="M9 30 L7 16 L17 22 L24 10 L31 22 L41 16 L39 30 Z"
+        fill="url(#jokerGold)"
+        stroke="#fef9c3"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {/* Crown bells */}
+      <circle cx="7" cy="14" r="3" fill="#fb7185" stroke="#fef9c3" strokeWidth="1.2" />
+      <circle cx="24" cy="8" r="3.4" fill="#34d399" stroke="#fef9c3" strokeWidth="1.2" />
+      <circle cx="41" cy="14" r="3" fill="#38bdf8" stroke="#fef9c3" strokeWidth="1.2" />
+      {/* Crown band */}
+      <rect x="9" y="30" width="30" height="5.5" rx="2.5" fill="#1e1b4b" stroke="#fde047" strokeWidth="1.4" />
+      {/* Center diamond */}
+      <path d="M24 21 L27 25 L24 29 L21 25 Z" fill="#fef08a" />
+      {/* Mini suit pips */}
+      <circle cx="16" cy="32.7" r="1.1" fill="#fb7185" />
+      <circle cx="24" cy="32.7" r="1.2" fill="#fde047" />
+      <circle cx="32" cy="32.7" r="1.1" fill="#38bdf8" />
+    </svg>
+  );
+}
+
 export default function Board({
   chips,
   sequences,
@@ -55,17 +89,19 @@ export default function Board({
                 className={classes.join(' ')}
                 onClick={() => isTarget && onCellClick(r, c)}
                 disabled={!isTarget}
-                title={corner ? 'FREE Corner (Wild for all teams)' : `${info.rank}${info.symbol}`}
+                title={corner ? 'Corner Joker (Wild for all teams)' : `${info.rank}${info.symbol}`}
               >
                 {corner ? (
-                  <div className="cell-corner-inner">
-                    <span className="corner-star">★</span>
-                    <span className="corner-label">FREE</span>
+                  <div className="cell-joker-inner">
+                    <JokerEmblem />
                   </div>
                 ) : (
                   <div className="cell-card-inner">
-                    <span className="cell-rank">{info.rank}</span>
-                    <span className="cell-suit">{info.symbol}</span>
+                    <span className="cell-pip-tl">
+                      <span className="pip-rank">{info.rank}</span>
+                      <span className="pip-suit">{info.symbol}</span>
+                    </span>
+                    <span className="cell-center-suit">{info.symbol}</span>
                   </div>
                 )}
 
@@ -74,10 +110,11 @@ export default function Board({
                     className={`seq-chip chip-team-${occupant} ${isLastMove ? 'chip-pop' : ''} ${isInSequence ? 'chip-locked' : ''}`}
                     style={{
                       background: TEAM_META[occupant]?.bg,
-                      boxShadow: `0 2px 8px ${TEAM_META[occupant]?.glow || 'rgba(0,0,0,0.4)'}`,
+                      boxShadow: `0 3px 10px ${TEAM_META[occupant]?.glow || 'rgba(0,0,0,0.5)'}`,
                     }}
                   >
                     <span className="chip-ring" />
+                    <span className="chip-sheen" />
                     {isInSequence && <span className="chip-star">★</span>}
                   </div>
                 )}
