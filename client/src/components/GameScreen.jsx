@@ -8,6 +8,8 @@ import {
   Bot,
   Menu,
   X,
+  Layers,
+  Sparkles,
 } from 'lucide-react';
 import Board from './Board';
 import VoiceBar from './VoiceBar';
@@ -48,14 +50,12 @@ export default function GameScreen({
     return getValidTargetsClient(selectedCard, myTeam, doc.chips, doc.sequences);
   }, [isMyTurn, selectedCard, myTeam, doc.chips, doc.sequences]);
 
-  // Auto-clear invalid selection when hand changes
   useEffect(() => {
     if (selectedCardIdx !== null && selectedCardIdx >= myHand.length) {
       setSelectedCardIdx(null);
     }
   }, [myHand.length, selectedCardIdx]);
 
-  // Play SFX on lastMove updates
   useEffect(() => {
     if (!doc.lastMove) return;
     if (doc.lastMove.newSequencesCount > 0) {
@@ -93,19 +93,59 @@ export default function GameScreen({
   }));
 
   const selectedIsDead = selectedCard ? isCardDeadClient(selectedCard, doc.chips) : false;
+  const discardInfo = doc.discardTop ? parseCard(doc.discardTop) : null;
+
+  const hintText = !isMyTurn
+    ? `Waiting for ${currentPlayer?.name || 'opponent'}...`
+    : selectedCard
+      ? selectedIsDead
+        ? `${selectedCard} is DEAD — replace it to draw a new card`
+        : parseCard(selectedCard).jackType === 'two-eyed'
+          ? 'Two-Eyed Jack (Wild) — click any open space on the board'
+          : parseCard(selectedCard).jackType === 'one-eyed'
+            ? 'One-Eyed Jack — click an opponent chip to remove it'
+            : `Click a highlighted ${selectedCard} space on the board`
+      : 'Select a card to highlight valid board spaces';
+
+  const renderHandCard = (card, idx) => {
+    const info = parseCard(card);
+    const isSelected = selectedCardIdx === idx;
+    const isDead = isCardDeadClient(card, doc.chips);
+    return (
+      <button
+        key={`${card}_${idx}`}
+        type="button"
+        className={`hand-card ${info.isRed ? 'is-red' : ''} ${isSelected ? 'is-selected' : ''} ${isDead ? 'is-dead' : ''} ${info.jackType ? `jack-${info.jackType}` : ''}`}
+        onClick={() => setSelectedCardIdx(isSelected ? null : idx)}
+      >
+        <span className="hc-pip-tl">
+          <span className="hc-rank">{info.rank}</span>
+          <span className="hc-suit-sm">{info.symbol}</span>
+        </span>
+        <span className="hc-center">
+          {info.jackType === 'two-eyed' ? '👁👁' : info.jackType === 'one-eyed' ? '👁' : info.symbol}
+        </span>
+        <span className="hc-pip-br">
+          <span className="hc-rank">{info.rank}</span>
+          <span className="hc-suit-sm">{info.symbol}</span>
+        </span>
+        {info.jackType === 'two-eyed' && <span className="hc-tag wild">WILD</span>}
+        {info.jackType === 'one-eyed' && <span className="hc-tag remove">REM</span>}
+        {isDead && <span className="hc-tag dead">DEAD</span>}
+      </button>
+    );
+  };
 
   return (
     <div className="seq-screen seq-game">
       {/* Top HUD */}
       <header className="game-topbar">
-        <div className="game-turn-pill" style={{ borderColor: TEAM_META[currentPlayer?.team || 0]?.color }}>
-          <span
-            className="turn-dot"
-            style={{ background: TEAM_META[currentPlayer?.team || 0]?.color }}
-          />
-          <span className="turn-text">
-            {isMyTurn ? 'YOUR TURN' : `${currentPlayer?.name || 'Player'}'s Turn`}
-          </span>
+        <div className="topbar-left">
+          <div className="brand-mini">
+            <Sparkles size={14} />
+            <span>SEQUENCE</span>
+          </div>
+          <div className="room-chip-badge">Room {room.code}</div>
         </div>
 
         <div className="game-scores-bar">
@@ -161,24 +201,26 @@ export default function GameScreen({
 
       {error && <div className="seq-error-toast">{error}</div>}
 
-      {/* Main Arena: Board + Side Info (Desktop) */}
+      {/* Main Widescreen Tabletop Arena */}
       <main className="game-arena">
-        <div className="board-stage">
-          <Board
-            chips={doc.chips}
-            sequences={doc.sequences}
-            validTargets={validTargets}
-            lastMove={doc.lastMove}
-            selectedCard={selectedCard}
-            isMyTurn={isMyTurn}
-            onCellClick={handleCellClick}
-          />
-        </div>
-
-        {/* Desktop Side Info Panel */}
-        <aside className="game-side-panel desktop-only">
+        {/* Left Sidebar (Desktop) */}
+        <aside className="game-left-panel desktop-only">
           <div className="seq-panel side-box">
-            <div className="side-title">Players ({room.code})</div>
+            <div
+              className={`turn-banner ${isMyTurn ? 'is-mine' : ''}`}
+              style={{ borderColor: TEAM_META[currentPlayer?.team || 0]?.color }}
+            >
+              <span
+                className="turn-dot"
+                style={{ background: TEAM_META[currentPlayer?.team || 0]?.color }}
+              />
+              <div>
+                <div className="turn-label">{isMyTurn ? 'YOUR TURN' : 'CURRENT TURN'}</div>
+                <div className="turn-player-name">{currentPlayer?.name || 'Player'}</div>
+              </div>
+            </div>
+
+            <div className="side-title" style={{ marginTop: 14 }}>Players &amp; Teams</div>
             <div className="side-players">
               {doc.turnOrder.map((pid) => {
                 const pl = room.players.find((p) => p.id === pid);
@@ -186,7 +228,10 @@ export default function GameScreen({
                 const active = doc.currentTurnPlayerId === pid;
                 const speaking = voice.speakers.has(pid);
                 return (
-                  <div key={pid} className={`side-player ${active ? 'is-active' : ''} ${speaking ? 'is-speaking' : ''}`}>
+                  <div
+                    key={pid}
+                    className={`side-player ${active ? 'is-active' : ''} ${speaking ? 'is-speaking' : ''}`}
+                  >
                     <span className="sp-dot" style={{ background: TEAM_META[pl.team]?.bg }} />
                     <span className="sp-name">
                       {pl.id.startsWith('ai_') && <Bot size={12} />} {pl.name}
@@ -200,11 +245,25 @@ export default function GameScreen({
           </div>
 
           <div className="seq-panel side-box">
-            <div className="side-title">Deck &amp; Last Move</div>
-            <div className="deck-stats">
-              <span>Deck: <strong>{doc.deckCount}</strong></span>
-              <span>Discard: <strong>{doc.discardCount}</strong></span>
+            <div className="side-title">Table Deck &amp; Discard</div>
+            <div className="table-piles">
+              <div className="pile-card-back">
+                <Layers size={18} />
+                <strong>{doc.deckCount}</strong>
+                <span>Deck</span>
+              </div>
+              <div className={`pile-discard ${discardInfo?.isRed ? 'is-red' : ''}`}>
+                {discardInfo ? (
+                  <>
+                    <span className="pd-rank">{discardInfo.rank}</span>
+                    <span className="pd-suit">{discardInfo.symbol}</span>
+                  </>
+                ) : (
+                  <span className="pd-empty">Empty</span>
+                )}
+              </div>
             </div>
+
             {doc.lastMove ? (
               <div className="last-move-box">
                 <strong>{doc.lastMove.playerName}</strong> played{' '}
@@ -220,25 +279,61 @@ export default function GameScreen({
             )}
           </div>
         </aside>
+
+        {/* Center Board Stage */}
+        <div className="board-stage">
+          <Board
+            chips={doc.chips}
+            sequences={doc.sequences}
+            validTargets={validTargets}
+            lastMove={doc.lastMove}
+            selectedCard={selectedCard}
+            isMyTurn={isMyTurn}
+            onCellClick={handleCellClick}
+          />
+        </div>
+
+        {/* Right Hand & Action Panel (Desktop) */}
+        <aside className="game-right-panel desktop-only">
+          <div className="seq-panel hand-panel-desktop">
+            <div className="hand-panel-head">
+              <span className="side-title" style={{ margin: 0 }}>Your Hand ({myHand.length})</span>
+              <span className="my-team-tag" style={{ color: TEAM_META[myTeam]?.color }}>
+                {TEAM_META[myTeam]?.name} Team
+              </span>
+            </div>
+
+            <div className={`desktop-hint-box ${isMyTurn ? 'is-active' : ''}`}>
+              {hintText}
+            </div>
+
+            {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
+              <button
+                type="button"
+                className="seq-btn seq-btn-accent seq-btn-lg"
+                onClick={() => handleDeadReplace(selectedCardIdx)}
+              >
+                <RefreshCw size={15} />
+                <span>Replace Dead Card</span>
+              </button>
+            )}
+
+            <div className="hand-grid-desktop">
+              {myHand.map((card, idx) => renderHandCard(card, idx))}
+            </div>
+
+            <div className="jacks-legend-mini">
+              <div><span className="jl-dot wild">J♦ / J♣</span> Two-Eyed = Wild</div>
+              <div><span className="jl-dot rem">J♠ / J♥</span> One-Eyed = Remove</div>
+            </div>
+          </div>
+        </aside>
       </main>
 
-      {/* Bottom Hand Dock */}
-      <footer className="hand-dock">
+      {/* Mobile Bottom Hand Dock */}
+      <footer className="hand-dock mobile-only-block">
         <div className="hand-status-row">
-          <span className="hand-hint">
-            {!isMyTurn
-              ? `Waiting for ${currentPlayer?.name || 'opponent'}...`
-              : selectedCard
-                ? selectedIsDead
-                  ? `${selectedCard} is DEAD (both spaces full) — tap Replace Dead Card`
-                  : parseCard(selectedCard).jackType === 'two-eyed'
-                    ? 'Two-Eyed Jack (Wild): Tap any open space on the board'
-                    : parseCard(selectedCard).jackType === 'one-eyed'
-                      ? 'One-Eyed Jack: Tap an opponent chip (not in a sequence) to remove'
-                      : `Tap a glowing ${selectedCard} space on the board`
-                : 'Select a card from your hand to see valid board spaces'}
-          </span>
-
+          <span className="hand-hint">{hintText}</span>
           {isMyTurn && selectedIsDead && !doc.deadCardUsedThisTurn && (
             <button
               type="button"
@@ -250,36 +345,8 @@ export default function GameScreen({
             </button>
           )}
         </div>
-
         <div className="hand-cards">
-          {myHand.map((card, idx) => {
-            const info = parseCard(card);
-            const isSelected = selectedCardIdx === idx;
-            const isDead = isCardDeadClient(card, doc.chips);
-            return (
-              <button
-                key={`${card}_${idx}`}
-                type="button"
-                className={`hand-card ${info.isRed ? 'is-red' : ''} ${isSelected ? 'is-selected' : ''} ${isDead ? 'is-dead' : ''} ${info.jackType ? `jack-${info.jackType}` : ''}`}
-                onClick={() => setSelectedCardIdx(isSelected ? null : idx)}
-              >
-                <span className="hc-pip-tl">
-                  <span className="hc-rank">{info.rank}</span>
-                  <span className="hc-suit-sm">{info.symbol}</span>
-                </span>
-                <span className="hc-center">
-                  {info.jackType === 'two-eyed' ? '👁👁' : info.jackType === 'one-eyed' ? '👁' : info.symbol}
-                </span>
-                <span className="hc-pip-br">
-                  <span className="hc-rank">{info.rank}</span>
-                  <span className="hc-suit-sm">{info.symbol}</span>
-                </span>
-                {info.jackType === 'two-eyed' && <span className="hc-tag wild">WILD</span>}
-                {info.jackType === 'one-eyed' && <span className="hc-tag remove">REM</span>}
-                {isDead && <span className="hc-tag dead">DEAD</span>}
-              </button>
-            );
-          })}
+          {myHand.map((card, idx) => renderHandCard(card, idx))}
         </div>
       </footer>
 
