@@ -1650,8 +1650,8 @@ body,
 }
 
 .victory-board-preview .seq-board-wrap {
-  width: min(300px, 72vw);
-  padding: 6px;
+  width: min(300px, 72vw) !important;
+  padding: 6px !important;
 }
 
 .victory-actions {
@@ -1819,6 +1819,23 @@ body,
   .brand-mini,
   .room-chip-badge {
     display: none;
+  }
+  .lobby-header {
+    padding: 10px 12px;
+  }
+  .lobby-main {
+    padding: 12px 12px 24px;
+    gap: 12px;
+  }
+  .lobby-footer .seq-btn-lg,
+  .victory-actions .seq-btn-lg {
+    width: 100%;
+  }
+  .seq-victory {
+    padding: 12px;
+  }
+  .victory-card {
+    padding: 16px 12px;
   }
   .home-topbar {
     padding: 10px 14px;
