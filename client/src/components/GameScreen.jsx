@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Board from './Board';
 import VoiceBar from './VoiceBar';
+import ConfettiBurst from './ConfettiBurst';
 import {
   TEAM_META,
   getValidTargetsClient,
@@ -36,6 +37,7 @@ export default function GameScreen({
   const [sfxMuted, setSfxMuted] = useState(sfx.muted);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [flyingChip, setFlyingChip] = useState(null);
+  const [seqBanner, setSeqBanner] = useState(null);
 
   const me = room.players.find((p) => p.id === you);
   const myTeam = me ? me.team : 0;
@@ -59,8 +61,16 @@ export default function GameScreen({
 
   useEffect(() => {
     if (!doc.lastMove) return;
+    let bTimer = null;
     if (doc.lastMove.newSequencesCount > 0) {
       sfx.playSequence();
+      setSeqBanner({
+        id: Date.now(),
+        team: doc.lastMove.team,
+        playerName: doc.lastMove.playerName,
+        count: doc.lastMove.newSequencesCount,
+      });
+      bTimer = setTimeout(() => setSeqBanner(null), 2400);
     } else if (doc.lastMove.actionType === 'remove') {
       sfx.playRemoveJack();
     } else if (doc.lastMove.actionType === 'wild') {
@@ -91,9 +101,15 @@ export default function GameScreen({
           size: Math.max(22, tRect.width * 0.72),
         });
         const timer = setTimeout(() => setFlyingChip(null), 420);
-        return () => clearTimeout(timer);
+        return () => {
+          clearTimeout(timer);
+          if (bTimer) clearTimeout(bTimer);
+        };
       }
     }
+    return () => {
+      if (bTimer) clearTimeout(bTimer);
+    };
   }, [doc.moveCount]);
 
   const toggleSfx = () => {
@@ -408,6 +424,22 @@ export default function GameScreen({
             '--fly-dy': `${flyingChip.dy}px`,
           }}
         />
+      )}
+
+      {seqBanner && (
+        <>
+          <ConfettiBurst key={seqBanner.id} active />
+          <div
+            className="seq-line-celebration"
+            style={{ borderColor: TEAM_META[seqBanner.team]?.color }}
+          >
+            <Sparkles size={18} style={{ color: TEAM_META[seqBanner.team]?.color }} />
+            <span>
+              <strong>{TEAM_META[seqBanner.team]?.name}</strong> completed{' '}
+              {seqBanner.count > 1 ? `${seqBanner.count} Sequences!` : 'a Sequence!'}
+            </span>
+          </div>
+        </>
       )}
 
       {/* Mobile Drawer */}
