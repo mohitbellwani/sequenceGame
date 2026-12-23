@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Users, ArrowRight, BookOpen, Trophy, Palette } from 'lucide-react';
+import { Sparkles, Users, ArrowRight, BookOpen, Trophy, Palette, HelpCircle } from 'lucide-react';
 import { MODE_OPTIONS, THEMES } from '../utils/constants';
 
 export default function HomeScreen({
@@ -9,6 +9,7 @@ export default function HomeScreen({
   onCreateRoom,
   onJoinRoom,
   onOpenRules,
+  onOpenHelp,
   onOpenHistory,
   themeId,
   setThemeId,
@@ -41,6 +42,10 @@ export default function HomeScreen({
           <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenHistory}>
             <Trophy size={15} />
             <span>History</span>
+          </button>
+          <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenHelp}>
+            <HelpCircle size={15} />
+            <span>Help</span>
           </button>
           <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenRules}>
             <BookOpen size={15} />

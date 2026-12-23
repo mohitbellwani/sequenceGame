@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, Bot, Play, LogOut, UserMinus, Sparkles, BookOpen, Eye } from 'lucide-react';
+import { Copy, Check, Bot, Play, LogOut, UserMinus, Sparkles, BookOpen, Eye, HelpCircle } from 'lucide-react';
 import { MODE_OPTIONS, TEAM_META } from '../utils/constants';
 import VoiceBar from './VoiceBar';
 
@@ -14,6 +14,7 @@ export default function LobbyScreen({
   onStartGame,
   onLeave,
   onOpenRules,
+  onOpenHelp,
   error,
 }) {
   const [copied, setCopied] = useState(false);
@@ -56,6 +57,10 @@ export default function LobbyScreen({
 
         <div className="lobby-actions">
           <VoiceBar voice={voice} />
+          <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenHelp}>
+            <HelpCircle size={15} />
+            <span>Help</span>
+          </button>
           <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenRules}>
             <BookOpen size={15} />
             <span>Rules</span>

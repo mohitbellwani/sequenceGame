@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
-import { Trophy, RotateCcw, LogOut, Crown } from 'lucide-react';
+import { Trophy, RotateCcw, LogOut, Crown, HelpCircle } from 'lucide-react';
 import { TEAM_META } from '../utils/constants';
 import { sfx } from '../utils/sound';
 import Board from './Board';
 import ConfettiBurst from './ConfettiBurst';
 
-export default function VictoryScreen({ room, doc, you, onBackToLobby, onLeave }) {
+export default function VictoryScreen({ room, doc, you, onBackToLobby, onOpenHelp, onLeave }) {
   const isHost = room.hostId === you;
   const winnerMeta = doc.winnerTeam >= 0 ? TEAM_META[doc.winnerTeam] : null;
   const durationSec = Math.max(1, Math.round(((doc.endedAt || Date.now()) - (doc.startedAt || Date.now())) / 1000));
@@ -110,6 +110,10 @@ export default function VictoryScreen({ room, doc, you, onBackToLobby, onLeave }
           ) : (
             <span className="waiting-host-banner">Waiting for host to start a rematch...</span>
           )}
+          <button type="button" className="seq-btn seq-btn-ghost seq-btn-lg" onClick={onOpenHelp}>
+            <HelpCircle size={17} />
+            <span>Help</span>
+          </button>
           <button type="button" className="seq-btn seq-btn-danger-ghost seq-btn-lg" onClick={onLeave}>
             <LogOut size={17} />
             <span>Leave</span>

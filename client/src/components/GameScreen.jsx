@@ -11,6 +11,7 @@ import {
   Layers,
   Sparkles,
   Eye,
+  HelpCircle,
 } from 'lucide-react';
 import Board from './Board';
 import VoiceBar from './VoiceBar';
@@ -33,6 +34,7 @@ export default function GameScreen({
   onPlayCard,
   onDeadCard,
   onOpenRules,
+  onOpenHelp,
   onLeave,
   error,
 }) {
@@ -273,6 +275,14 @@ export default function GameScreen({
             title={sfxMuted ? 'Unmute SFX' : 'Mute SFX'}
           >
             {sfxMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          </button>
+          <button
+            type="button"
+            className="seq-icon-btn desktop-only"
+            onClick={onOpenHelp}
+            title="Guided Help Overlay"
+          >
+            <HelpCircle size={16} />
           </button>
           <button
             type="button"
@@ -665,6 +675,10 @@ export default function GameScreen({
                 <button type="button" className="seq-btn seq-btn-ghost" onClick={toggleSfx}>
                   {sfxMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                   <span>{sfxMuted ? 'Unmute SFX' : 'Mute SFX'}</span>
+                </button>
+                <button type="button" className="seq-btn seq-btn-ghost" onClick={() => { setDrawerOpen(false); onOpenHelp(); }}>
+                  <HelpCircle size={15} />
+                  <span>Guided Help Tour</span>
                 </button>
                 <button type="button" className="seq-btn seq-btn-ghost" onClick={() => { setDrawerOpen(false); onOpenRules(); }}>
                   <BookOpen size={15} />

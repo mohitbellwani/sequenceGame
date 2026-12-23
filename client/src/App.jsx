@@ -4,6 +4,7 @@ import LobbyScreen from './components/LobbyScreen';
 import GameScreen from './components/GameScreen';
 import VictoryScreen from './components/VictoryScreen';
 import AuroraCanvas from './components/AuroraCanvas';
+import HelpTour from './components/HelpTour';
 import { HistoryModal, RulesModal } from './components/Modals';
 import { THEMES } from './utils/constants';
 import { useLivekitVoice } from './utils/voice';
@@ -33,6 +34,7 @@ export default function App() {
   const [you, setYou] = useState(playerId);
   const [error, setError] = useState('');
   const [showRules, setShowRules] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [historyData, setHistoryData] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -185,6 +187,7 @@ export default function App() {
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
           onOpenRules={() => setShowRules(true)}
+          onOpenHelp={() => setShowHelp(true)}
           onOpenHistory={handleOpenHistory}
           themeId={themeId}
           setThemeId={setThemeId}
@@ -206,6 +209,7 @@ export default function App() {
           onStartGame={(autoFillBots) => sendWs({ type: 'start_game', autoFillBots })}
           onLeave={handleLeave}
           onOpenRules={() => setShowRules(true)}
+          onOpenHelp={() => setShowHelp(true)}
           error={error}
         />
       )}
@@ -221,6 +225,7 @@ export default function App() {
           onPlayCard={(cardIndex, r, c) => sendWs({ type: 'play_card', cardIndex, r, c })}
           onDeadCard={(cardIndex) => sendWs({ type: 'dead_card', cardIndex })}
           onOpenRules={() => setShowRules(true)}
+          onOpenHelp={() => setShowHelp(true)}
           onLeave={handleLeave}
           error={error}
         />
@@ -232,10 +237,17 @@ export default function App() {
           doc={doc}
           you={you}
           onBackToLobby={() => sendWs({ type: 'back_to_lobby' })}
+          onOpenHelp={() => setShowHelp(true)}
           onLeave={handleLeave}
         />
       )}
 
+      {showHelp && (
+        <HelpTour
+          screen={!room ? 'home' : !doc ? 'lobby' : doc.phase === 'finished' ? 'victory' : 'game'}
+          onClose={() => setShowHelp(false)}
+        />
+      )}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
       {showHistory && (
         <HistoryModal
