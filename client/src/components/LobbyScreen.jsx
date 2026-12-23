@@ -57,9 +57,6 @@ export default function LobbyScreen({
 
         <div className="lobby-actions">
           <VoiceBar voice={voice} />
-          <button type="button" className="seq-icon-btn" onClick={onOpenHelp} title="Guided Help">
-            <HelpCircle size={16} />
-          </button>
           <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenRules}>
             <BookOpen size={15} />
             <span>Rules</span>
@@ -67,6 +64,9 @@ export default function LobbyScreen({
           <button type="button" className="seq-btn seq-btn-danger-ghost" onClick={onLeave}>
             <LogOut size={15} />
             <span>Leave</span>
+          </button>
+          <button type="button" className="seq-icon-btn" onClick={onOpenHelp} title="Guided Help">
+            <HelpCircle size={16} />
           </button>
         </div>
       </header>

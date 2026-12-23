@@ -280,14 +280,6 @@ export default function GameScreen({
           <button
             type="button"
             className="seq-icon-btn desktop-only"
-            onClick={onOpenHelp}
-            title="Guided Help Overlay"
-          >
-            <HelpCircle size={16} />
-          </button>
-          <button
-            type="button"
-            className="seq-icon-btn desktop-only"
             onClick={onOpenRules}
             title="Rules"
           >
@@ -300,6 +292,14 @@ export default function GameScreen({
             title="Leave Room"
           >
             <LogOut size={16} />
+          </button>
+          <button
+            type="button"
+            className="seq-icon-btn desktop-only"
+            onClick={onOpenHelp}
+            title="Guided Help Overlay"
+          >
+            <HelpCircle size={16} />
           </button>
           <button
             type="button"
