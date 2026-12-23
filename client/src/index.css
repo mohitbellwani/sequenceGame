@@ -1887,41 +1887,6 @@ body,
   }
 }
 
-.sjs-card {
-  width: 34px;
-  height: 46px;
-  border-radius: 6px;
-  background: #1e293b;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Outfit', sans-serif;
-  font-weight: 800;
-  font-size: 13px;
-  color: #f8fafc;
-}
-
-.sjs-card.is-red {
-  color: #fb7185;
-}
-
-.sjs-title {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: #fde68a;
-}
-
-.seq-jack-showcase.is-remove .sjs-title {
-  color: #fda4af;
-}
-
-.sjs-sub {
-  font-size: 12px;
-  color: #e2e8f0;
-}
-
 .seq-confetti-canvas {
   position: fixed;
   inset: 0;
@@ -2352,6 +2317,20 @@ body,
   }
   .lobby-header {
     padding: 10px 12px;
+    gap: 8px;
+  }
+  .lobby-room-id {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lobby-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .lobby-actions .seq-btn {
+    padding: 6px 10px;
+    font-size: 12px;
   }
   .lobby-main {
     padding: 12px 12px 24px;
@@ -2368,7 +2347,21 @@ body,
     padding: 16px 12px;
   }
   .home-topbar {
-    padding: 10px 14px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand-pill {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  .topbar-actions {
+    gap: 5px;
+  }
+  .topbar-actions .seq-btn {
+    padding: 6px 9px;
+    font-size: 12px;
+    gap: 4px;
   }
   .home-main {
     padding: 4px 12px 24px;
@@ -2407,8 +2400,13 @@ body,
     gap: 8px;
   }
   .mobile-turn-badge {
-    padding: 5px 11px;
+    padding: 5px 10px;
     font-size: 12px;
+    max-width: 175px;
+  }
+  .mobile-turn-badge span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .mobile-subbar {
     display: flex;
