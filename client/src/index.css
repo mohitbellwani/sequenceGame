@@ -34,6 +34,106 @@ body,
   transition: background 0.5s ease;
 }
 
+.suit-svg {
+  width: clamp(12px, 1.85vw, 20px);
+  height: clamp(12px, 1.85vw, 20px);
+  display: block;
+}
+
+.pip-suit-svg {
+  width: clamp(7px, 1vw, 10px);
+  height: clamp(7px, 1vw, 10px);
+  display: block;
+}
+
+.hc-suit-svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+}
+
+.hc-joker-mini {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.hand-card .suit-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.card-art-court {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.court-crown {
+  width: clamp(11px, 1.7vw, 18px);
+  height: auto;
+  color: #f59e0b;
+}
+
+.hand-card .court-crown {
+  width: 20px;
+}
+
+.suit-svg.court-suit {
+  width: clamp(10px, 1.4vw, 15px);
+  height: clamp(10px, 1.4vw, 15px);
+}
+
+.hand-card .suit-svg.court-suit {
+  width: 16px;
+  height: 16px;
+}
+
+.card-art-jack {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.card-art-joker {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.pd-suit-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  margin-top: 2px;
+}
+
+.sjs-suit-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.sjs-card .card-art-joker {
+  width: 56px;
+  height: 56px;
+}
+
+.hand-card::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.card-theme-light .hand-card::after {
+  border-color: rgba(15, 23, 42, 0.09);
+}
+
 .card-style-pills {
   display: inline-flex;
   gap: 6px;
@@ -2532,8 +2632,9 @@ body,
     font-size: 10px;
     font-weight: 800;
   }
-  .pip-suit {
-    font-size: 10px;
+  .pip-suit-svg {
+    width: 10px;
+    height: 10px;
   }
   .cell-center-suit {
     display: none;
@@ -2565,7 +2666,7 @@ body,
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
+    gap: 2px;
     line-height: 1;
   }
   .hc-pip-br,
@@ -2576,7 +2677,8 @@ body,
     font-size: 14px;
     font-weight: 800;
   }
-  .hc-suit-sm {
-    font-size: 14px;
+  .hc-suit-svg {
+    width: 14px;
+    height: 14px;
   }
 }

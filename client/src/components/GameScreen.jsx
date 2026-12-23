@@ -16,6 +16,7 @@ import {
 import Board from './Board';
 import VoiceBar from './VoiceBar';
 import ConfettiBurst from './ConfettiBurst';
+import { CardCenterArt, JokerEmblem, SuitSvg } from './CardArt';
 import {
   TEAM_META,
   getValidTargetsClient,
@@ -205,14 +206,14 @@ export default function GameScreen({
       >
         <span className="hc-pip-tl">
           <span className="hc-rank">{info.isJoker ? 'JKR' : info.rank}</span>
-          <span className="hc-suit-sm">{info.symbol}</span>
+          {info.isJoker ? <JokerEmblem className="hc-joker-mini" /> : <SuitSvg suit={info.suit} className="hc-suit-svg" />}
         </span>
         <span className="hc-center">
-          {info.isJoker ? '🃏' : info.jackType === 'two-eyed' ? '👁👁' : info.jackType === 'one-eyed' ? '👁' : info.symbol}
+          <CardCenterArt info={info} />
         </span>
         <span className="hc-pip-br">
           <span className="hc-rank">{info.isJoker ? 'JKR' : info.rank}</span>
-          <span className="hc-suit-sm">{info.symbol}</span>
+          {!info.isJoker && <SuitSvg suit={info.suit} className="hc-suit-svg" />}
         </span>
         {info.isJoker && <span className="hc-tag joker">CORNER</span>}
         {info.jackType === 'two-eyed' && <span className="hc-tag wild">WILD</span>}
@@ -400,8 +401,12 @@ export default function GameScreen({
               <div className={`pile-discard ${discardInfo?.isRed ? 'is-red' : ''}`}>
                 {discardInfo ? (
                   <>
-                    <span className="pd-rank">{discardInfo.rank}</span>
-                    <span className="pd-suit">{discardInfo.symbol}</span>
+                    <span className="pd-rank">{discardInfo.isJoker ? 'JKR' : discardInfo.rank}</span>
+                    {discardInfo.isJoker ? (
+                      <CardCenterArt info={discardInfo} />
+                    ) : (
+                      <SuitSvg suit={discardInfo.suit} className="pd-suit-svg" />
+                    )}
                   </>
                 ) : (
                   <span className="pd-empty">Empty</span>
@@ -588,11 +593,11 @@ export default function GameScreen({
           )}
           <div className={`sjs-card ${parseCard(jackShowcase.card).isRed ? 'is-red' : ''}`}>
             {jackShowcase.card === 'JOKER' ? (
-              <span>🃏</span>
+              <CardCenterArt info={parseCard('JOKER')} />
             ) : (
               <div className="sjs-card-inner">
                 <span className="sjs-rank">{parseCard(jackShowcase.card).rank}</span>
-                <span className="sjs-suit">{parseCard(jackShowcase.card).symbol}</span>
+                <SuitSvg suit={parseCard(jackShowcase.card).suit} className="sjs-suit-svg" />
               </div>
             )}
           </div>
