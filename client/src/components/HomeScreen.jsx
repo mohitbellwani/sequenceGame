@@ -35,17 +35,16 @@ export default function HomeScreen({
     <div className="seq-screen seq-home">
       <header className="home-topbar">
         <div className="brand-pill">
-          <Sparkles size={15} />
-          <span>SEQUENCE ARENA</span>
+          <Sparkles size={14} />
+          <span>SEQUENCE</span>
         </div>
         <div className="topbar-actions">
           <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenHistory}>
             <Trophy size={15} />
             <span>History</span>
           </button>
-          <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenHelp}>
-            <HelpCircle size={15} />
-            <span>Help</span>
+          <button type="button" className="seq-icon-btn" onClick={onOpenHelp} title="Guided Help">
+            <HelpCircle size={16} />
           </button>
           <button type="button" className="seq-btn seq-btn-ghost" onClick={onOpenRules}>
             <BookOpen size={15} />
