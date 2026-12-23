@@ -587,7 +587,14 @@ export default function GameScreen({
             </>
           )}
           <div className={`sjs-card ${parseCard(jackShowcase.card).isRed ? 'is-red' : ''}`}>
-            <span>{jackShowcase.card === 'JOKER' ? '🃏' : jackShowcase.card}</span>
+            {jackShowcase.card === 'JOKER' ? (
+              <span>🃏</span>
+            ) : (
+              <div className="sjs-card-inner">
+                <span className="sjs-rank">{parseCard(jackShowcase.card).rank}</span>
+                <span className="sjs-suit">{parseCard(jackShowcase.card).symbol}</span>
+              </div>
+            )}
           </div>
           <div className="sjs-info">
             <div className="sjs-title">
@@ -597,7 +604,7 @@ export default function GameScreen({
                   ? 'TWO-EYED JACK • WILD!'
                   : jackShowcase.actionType === 'remove'
                     ? 'ONE-EYED JACK • REMOVED!'
-                    : `${jackShowcase.card} PLAYED`}
+                    : `${parseCard(jackShowcase.card).rank}${parseCard(jackShowcase.card).symbol} PLAYED`}
             </div>
             <div className="sjs-sub">
               {jackShowcase.playerName || 'Player'}{' '}
