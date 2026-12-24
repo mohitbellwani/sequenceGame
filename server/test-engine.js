@@ -104,6 +104,7 @@ const r3_1 = engine.applyPlayCard(doc3, room3, 'p1', 0, 1, 5);
 assert(r3_1.ok);
 assert.strictEqual(doc3.finishedTeams.length, 1);
 assert.strictEqual(doc3.finishedTeams[0], 0);
+assert.strictEqual(doc3.hands.p1.length, 0, '1st place team hand must be returned to deck');
 assert.strictEqual(doc3.phase, 'playing', '3-team game must continue for 2nd place');
 assert.strictEqual(doc3.turnOrder[doc3.turnIndex], 'p2', 'Turn advances to remaining team');
 

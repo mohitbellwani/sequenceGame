@@ -398,6 +398,18 @@ function applyPlayCard(doc, room, playerId, cardIndex, row, col) {
   if (teamSeqCount >= doc.sequencesToWin && !finishedTeams.includes(player.team)) {
     finishedTeams.push(player.team);
     justFinishedTeam = player.team;
+    // Return all cards held by the 1st-place team back into the draw deck and shuffle
+    let returned = false;
+    for (const pl of room.players) {
+      if (pl.team === player.team && Array.isArray(doc.hands[pl.id]) && doc.hands[pl.id].length > 0) {
+        doc.deck.push(...doc.hands[pl.id]);
+        doc.hands[pl.id] = [];
+        returned = true;
+      }
+    }
+    if (returned) {
+      doc.deck = shuffle(doc.deck);
+    }
   }
 
   doc.lastMove.finishedPlace = justFinishedTeam !== null ? finishedTeams.length : null;
