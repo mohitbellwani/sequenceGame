@@ -641,6 +641,34 @@ body,
   gap: 12px;
 }
 
+.seq-reconnect-banner {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.94);
+  color: #1e1b4b;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.lobby-mode-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lobby-lines-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .lobby-mode-pills {
   display: flex;
   flex-wrap: wrap;

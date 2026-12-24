@@ -73,7 +73,17 @@ export default function GameScreen({
     let bTimer = null;
     let jTimer = null;
 
-    if (doc.lastMove.newSequencesCount > 0) {
+    if (doc.lastMove.finishedPlace === 1 && doc.teamCount === 3) {
+      sfx.playVictory();
+      setSeqBanner({
+        id: Date.now(),
+        team: doc.lastMove.team,
+        playerName: doc.lastMove.playerName,
+        count: doc.lastMove.newSequencesCount,
+        firstPlaceContinued: true,
+      });
+      bTimer = setTimeout(() => setSeqBanner(null), 3200);
+    } else if (doc.lastMove.newSequencesCount > 0) {
       sfx.playSequence();
       setSeqBanner({
         id: Date.now(),
@@ -634,8 +644,16 @@ export default function GameScreen({
           >
             <Sparkles size={18} style={{ color: TEAM_META[seqBanner.team]?.color }} />
             <span>
-              <strong>{TEAM_META[seqBanner.team]?.name}</strong> completed{' '}
-              {seqBanner.count > 1 ? `${seqBanner.count} Sequences!` : 'a Sequence!'}
+              {seqBanner.firstPlaceContinued ? (
+                <>
+                  <strong>{TEAM_META[seqBanner.team]?.name}</strong> won 1st Place! Remaining 2 teams play for 2nd Place!
+                </>
+              ) : (
+                <>
+                  <strong>{TEAM_META[seqBanner.team]?.name}</strong> completed{' '}
+                  {seqBanner.count > 1 ? `${seqBanner.count} Sequences!` : 'a Sequence!'}
+                </>
+              )}
             </span>
           </div>
         </>

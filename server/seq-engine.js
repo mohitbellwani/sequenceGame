@@ -41,7 +41,7 @@ function isCorner(r, c) {
 
 const MODE_CONFIGS = {
   '2p': { label: '2 Players (1v1)', maxPlayers: 2, teamCount: 2, handSize: 7, sequencesToWin: 2 },
-  '3p': { label: '3 Players (1v1v1)', maxPlayers: 3, teamCount: 3, handSize: 6, sequencesToWin: 1 },
+  '3p': { label: '3 Players (1v1v1)', maxPlayers: 3, teamCount: 3, handSize: 6, sequencesToWin: 2 },
   '4p': { label: '4 Players (2v2)', maxPlayers: 4, teamCount: 2, handSize: 6, sequencesToWin: 2 },
   '6p_2t': { label: '6 Players (3v3)', maxPlayers: 6, teamCount: 2, handSize: 5, sequencesToWin: 2 },
   '6p_3t': { label: '6 Players (2v2v2)', maxPlayers: 6, teamCount: 3, handSize: 5, sequencesToWin: 1 },
@@ -267,13 +267,16 @@ function startGame(room) {
     idx++;
   }
 
+  const sequencesToWin = room.sequencesToWin === 1 || room.sequencesToWin === 2 ? room.sequencesToWin : cfg.sequencesToWin;
+
   return {
     phase: 'playing',
     mode: room.mode,
     teamCount: cfg.teamCount,
-    sequencesToWin: cfg.sequencesToWin,
+    sequencesToWin,
     chips: createEmptyBoard(),
     sequences: [],
+    finishedTeams: [],
     deck,
     discardPile: [],
     hands,
@@ -387,23 +390,38 @@ function applyPlayCard(doc, room, playerId, cardIndex, row, col) {
     at: Date.now(),
   };
 
-  // Check win condition
+  // Check win condition (in 3-team games, 1st winner finishes and remaining 2 teams play for 2nd place)
+  const finishedTeams = doc.finishedTeams || (doc.finishedTeams = []);
   const teamSeqCount = doc.sequences.filter((s) => s.teamId === player.team).length;
-  if (teamSeqCount >= doc.sequencesToWin) {
+  let justFinishedTeam = null;
+
+  if (teamSeqCount >= doc.sequencesToWin && !finishedTeams.includes(player.team)) {
+    finishedTeams.push(player.team);
+    justFinishedTeam = player.team;
+  }
+
+  doc.lastMove.finishedPlace = justFinishedTeam !== null ? finishedTeams.length : null;
+
+  const activeTeamsRemaining = doc.teamCount - finishedTeams.length;
+  if (activeTeamsRemaining <= 1) {
+    // All placements decided (2-team game: 1st wins; 3-team game: 1st & 2nd decided, remaining is 3rd)
     doc.phase = 'finished';
-    doc.winnerTeam = player.team;
+    doc.winnerTeam = finishedTeams[0];
     doc.endedAt = Date.now();
   } else {
-    // Advance turn; if all players have empty hands and deck+discard empty -> stalemate draw
-    const anyCardsLeft = doc.turnOrder.some((pid) => (doc.hands[pid] || []).length > 0);
-    if (!anyCardsLeft) {
+    const teamOfPlayer = {};
+    for (const pl of room.players) teamOfPlayer[pl.id] = pl.team;
+    const isEligible = (pid) =>
+      !finishedTeams.includes(teamOfPlayer[pid]) && (doc.hands[pid] || []).length > 0;
+
+    if (!doc.turnOrder.some(isEligible)) {
       doc.phase = 'finished';
-      doc.winnerTeam = -1; // draw
+      doc.winnerTeam = finishedTeams.length > 0 ? finishedTeams[0] : -1;
       doc.endedAt = Date.now();
     } else {
       let nextIdx = (doc.turnIndex + 1) % doc.turnOrder.length;
       let guard = 0;
-      while ((doc.hands[doc.turnOrder[nextIdx]] || []).length === 0 && guard < doc.turnOrder.length) {
+      while (!isEligible(doc.turnOrder[nextIdx]) && guard < doc.turnOrder.length) {
         nextIdx = (nextIdx + 1) % doc.turnOrder.length;
         guard++;
       }
@@ -532,6 +550,7 @@ function sanitizeDocForPlayer(doc, playerId) {
     sequencesToWin: doc.sequencesToWin,
     chips: doc.chips,
     sequences: doc.sequences,
+    finishedTeams: doc.finishedTeams || [],
     deckCount: doc.deck.length,
     discardTop: doc.discardPile.length > 0 ? doc.discardPile[doc.discardPile.length - 1] : null,
     discardCount: doc.discardPile.length,

@@ -8,6 +8,7 @@ export default function LobbyScreen({
   you,
   voice,
   onSetMode,
+  onSetWinLines,
   onSwitchTeam,
   onAddBot,
   onRemovePlayer,
@@ -20,6 +21,7 @@ export default function LobbyScreen({
   const [copied, setCopied] = useState(false);
   const isHost = room.hostId === you;
   const modeCfg = MODE_OPTIONS.find((m) => m.id === room.mode) || MODE_OPTIONS[0];
+  const winLines = room.sequencesToWin || modeCfg.defaultLines || 2;
   const expectedPerTeam = modeCfg.maxPlayers / modeCfg.teamCount;
 
   const copyInvite = () => {
@@ -78,20 +80,39 @@ export default function LobbyScreen({
           <div>
             <div className="field-label">Game Mode</div>
             {isHost ? (
-              <div className="lobby-mode-pills">
-                {MODE_OPTIONS.map((m) => (
+              <div className="lobby-mode-controls">
+                <div className="lobby-mode-pills">
+                  {MODE_OPTIONS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`mode-pill ${room.mode === m.id ? 'active' : ''}`}
+                      onClick={() => onSetMode(m.id, m.defaultLines)}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="lobby-lines-row">
+                  <span className="field-label" style={{ margin: 0 }}>Lines to Win:</span>
                   <button
-                    key={m.id}
                     type="button"
-                    className={`mode-pill ${room.mode === m.id ? 'active' : ''}`}
-                    onClick={() => onSetMode(m.id)}
+                    className={`mode-pill ${winLines === 1 ? 'active' : ''}`}
+                    onClick={() => onSetWinLines(1)}
                   >
-                    {m.label}
+                    1 Line
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    className={`mode-pill ${winLines === 2 ? 'active' : ''}`}
+                    onClick={() => onSetWinLines(2)}
+                  >
+                    2 Lines
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="mode-readonly">{modeCfg.label} — {modeCfg.sub}</div>
+              <div className="mode-readonly">{modeCfg.label} • {winLines} {winLines === 1 ? 'Line' : 'Lines'} to Win</div>
             )}
           </div>
 

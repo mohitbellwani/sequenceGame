@@ -18,11 +18,17 @@ export default function HomeScreen({
   error,
 }) {
   const [selectedMode, setSelectedMode] = useState('2p');
+  const [winLines, setWinLines] = useState(2);
   const [joinCode, setJoinCode] = useState(initialCode || '');
+
+  const selectMode = (m) => {
+    setSelectedMode(m.id);
+    setWinLines(m.defaultLines || 2);
+  };
 
   const handleCreate = (e) => {
     e.preventDefault();
-    onCreateRoom(selectedMode);
+    onCreateRoom(selectedMode, winLines);
   };
 
   const handleJoin = (e) => {
@@ -120,13 +126,34 @@ export default function HomeScreen({
                     key={m.id}
                     type="button"
                     className={`mode-option ${selectedMode === m.id ? 'active' : ''}`}
-                    onClick={() => setSelectedMode(m.id)}
+                    onClick={() => selectMode(m)}
                   >
                     <div className="mode-title">{m.label}</div>
                     <div className="mode-sub">{m.sub}</div>
                   </button>
                 ))}
               </div>
+
+              <div className="theme-row" style={{ marginTop: 8, marginBottom: 12 }}>
+                <span className="field-label" style={{ margin: 0 }}>Lines to Win</span>
+                <div className="card-style-pills">
+                  <button
+                    type="button"
+                    className={`mode-pill ${winLines === 1 ? 'active' : ''}`}
+                    onClick={() => setWinLines(1)}
+                  >
+                    1 Line
+                  </button>
+                  <button
+                    type="button"
+                    className={`mode-pill ${winLines === 2 ? 'active' : ''}`}
+                    onClick={() => setWinLines(2)}
+                  >
+                    2 Lines
+                  </button>
+                </div>
+              </div>
+
               <button type="submit" className="seq-btn seq-btn-primary seq-btn-lg">
                 <Users size={17} />
                 <span>Create Room</span>

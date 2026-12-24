@@ -38,9 +38,14 @@ export default function App() {
   const [showHistory, setShowHistory] = useState(false);
   const [historyData, setHistoryData] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
 
   const wsRef = useRef(null);
   const pendingActionRef = useRef(null);
+  const activeRoomCodeRef = useRef(null);
+  const manualLeaveRef = useRef(false);
+  const reconnectTimerRef = useRef(null);
+  const reconnectAttemptRef = useRef(0);
   const initialCode = useRef(parseHashCode()).current;
 
   const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
@@ -74,17 +79,24 @@ export default function App() {
         onOpenSend(wsRef.current);
         return;
       }
+      if (wsRef.current && wsRef.current.readyState === WebSocket.CONNECTING) {
+        pendingActionRef.current = onOpenSend;
+        return;
+      }
       if (wsRef.current) {
         try {
           wsRef.current.close();
         } catch {}
       }
+      manualLeaveRef.current = false;
       pendingActionRef.current = onOpenSend;
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(`${proto}//${window.location.host}/seq-ws`);
       wsRef.current = ws;
 
       ws.onopen = () => {
+        reconnectAttemptRef.current = 0;
+        setReconnecting(false);
         if (pendingActionRef.current) {
           const fn = pendingActionRef.current;
           pendingActionRef.current = null;
@@ -95,11 +107,13 @@ export default function App() {
       ws.onmessage = (ev) => {
         try {
           const msg = JSON.parse(ev.data);
+          if (msg.type === 'pong') return;
           if (msg.type === 'state') {
             setRoom(msg.room);
             setDoc(msg.doc);
             if (msg.you) setYou(msg.you);
             if (msg.room?.code) {
+              activeRoomCodeRef.current = msg.room.code;
               window.history.replaceState(null, '', `#code=${msg.room.code}`);
             }
           } else if (msg.type === 'error') {
@@ -108,12 +122,43 @@ export default function App() {
         } catch {}
       };
 
-      ws.onerror = () => {
-        showError('Connection error — retrying...');
+      ws.onclose = () => {
+        if (manualLeaveRef.current || !activeRoomCodeRef.current) return;
+        setReconnecting(true);
+        const delay = Math.min(4000, 1000 * Math.pow(2, reconnectAttemptRef.current));
+        reconnectAttemptRef.current += 1;
+        if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = setTimeout(() => {
+          if (manualLeaveRef.current || !activeRoomCodeRef.current) return;
+          ensureSocket((reWs) =>
+            reWs.send(
+              JSON.stringify({
+                type: 'join_room',
+                code: activeRoomCodeRef.current,
+                name: localStorage.getItem('seq_player_name') || playerName,
+                playerId,
+              })
+            )
+          );
+        }, delay);
       };
+
+      ws.onerror = () => {};
     },
-    [showError]
+    [showError, playerName, playerId]
   );
+
+  // Client-side 15s keepalive ping to prevent mobile carrier NAT timeouts
+  useEffect(() => {
+    const iv = setInterval(() => {
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        try {
+          wsRef.current.send(JSON.stringify({ type: 'ping', ts: Date.now() }));
+        } catch {}
+      }
+    }, 15000);
+    return () => clearInterval(iv);
+  }, []);
 
   const sendWs = useCallback(
     (payload) => {
@@ -122,8 +167,8 @@ export default function App() {
     [ensureSocket]
   );
 
-  const handleCreateRoom = (mode) => {
-    sendWs({ type: 'create_room', mode, name: playerName, playerId });
+  const handleCreateRoom = (mode, sequencesToWin) => {
+    sendWs({ type: 'create_room', mode, sequencesToWin, name: playerName, playerId });
   };
 
   const handleJoinRoom = (code) => {
@@ -131,6 +176,10 @@ export default function App() {
   };
 
   const handleLeave = () => {
+    manualLeaveRef.current = true;
+    activeRoomCodeRef.current = null;
+    setReconnecting(false);
+    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     sessionStorage.removeItem('seq_active_room');
     if (wsRef.current) {
       try {
@@ -202,7 +251,8 @@ export default function App() {
           room={room}
           you={you}
           voice={voice}
-          onSetMode={(mode) => sendWs({ type: 'set_mode', mode })}
+          onSetMode={(mode, sequencesToWin) => sendWs({ type: 'set_mode', mode, sequencesToWin })}
+          onSetWinLines={(sequencesToWin) => sendWs({ type: 'set_win_lines', sequencesToWin })}
           onSwitchTeam={(team) => sendWs({ type: 'switch_team', team })}
           onAddBot={() => sendWs({ type: 'add_bot' })}
           onRemovePlayer={(targetPlayerId) => sendWs({ type: 'remove_player', targetPlayerId })}
@@ -242,6 +292,9 @@ export default function App() {
         />
       )}
 
+      {reconnecting && (
+        <div className="seq-reconnect-banner">Reconnecting to game server...</div>
+      )}
       {showHelp && (
         <HelpTour
           screen={!room ? 'home' : !doc ? 'lobby' : doc.phase === 'finished' ? 'victory' : 'game'}

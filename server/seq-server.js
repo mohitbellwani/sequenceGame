@@ -376,13 +376,32 @@ const server = http.createServer(async (req, res) => {
   sendJson(res, 404, { ok: false, error: 'Not found' });
 });
 
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, perMessageDeflate: false });
+
+// Heartbeat to detect and clean up stale mobile/cellular WebSocket connections
+setInterval(() => {
+  for (const ws of wss.clients) {
+    if (ws.isAlive === false) {
+      ws.terminate();
+      continue;
+    }
+    ws.isAlive = false;
+    try {
+      ws.ping();
+    } catch {}
+  }
+}, 20000);
 
 wss.on('connection', (ws) => {
+  ws.isAlive = true;
+  ws.on('pong', () => {
+    ws.isAlive = true;
+  });
   let boundCode = null;
   let boundPlayerId = null;
 
   ws.on('message', (raw) => {
+    ws.isAlive = true;
     let msg;
     try {
       msg = JSON.parse(raw.toString());
@@ -392,16 +411,23 @@ wss.on('connection', (ws) => {
 
     const type = msg.type;
 
+    if (type === 'ping') {
+      return sendWs(ws, { type: 'pong', ts: msg.ts || Date.now() });
+    }
+
     if (type === 'create_room') {
       const name = String(msg.name || 'Player').trim().slice(0, 18) || 'Player';
       const mode = engine.MODE_CONFIGS[msg.mode] ? msg.mode : '2p';
+      const defaultLines = engine.MODE_CONFIGS[mode].sequencesToWin;
+      const sequencesToWin = msg.sequencesToWin === 1 || msg.sequencesToWin === 2 ? msg.sequencesToWin : defaultLines;
       const code = genCode();
       const playerId = msg.playerId ? String(msg.playerId) : genId();
       const room = {
         code,
         mode,
+        sequencesToWin,
         hostId: playerId,
-        players: [{ id: playerId, name, team: 0, isConnected: true }],
+        players: [{ id: playerId, name, team: 0, isObserver: false, isConnected: true }],
       };
       const entry = {
         room,
@@ -472,6 +498,9 @@ wss.on('connection', (ws) => {
       if (entry.doc && entry.doc.phase === 'playing') return;
       const mode = engine.MODE_CONFIGS[msg.mode] ? msg.mode : '2p';
       entry.room.mode = mode;
+      if (msg.sequencesToWin === 1 || msg.sequencesToWin === 2) {
+        entry.room.sequencesToWin = msg.sequencesToWin;
+      }
       const cfg = engine.MODE_CONFIGS[mode];
       // Trim excess bots first if new mode has fewer maxPlayers
       while (getActivePlayers(entry.room).length > cfg.maxPlayers) {
@@ -492,6 +521,17 @@ wss.on('connection', (ws) => {
         }
       }
       broadcastRoom(entry);
+      return;
+    }
+
+    if (type === 'set_win_lines') {
+      if (entry.room.hostId !== boundPlayerId) return;
+      if (entry.doc && entry.doc.phase === 'playing') return;
+      const lines = Number(msg.sequencesToWin);
+      if (lines === 1 || lines === 2) {
+        entry.room.sequencesToWin = lines;
+        broadcastRoom(entry);
+      }
       return;
     }
 

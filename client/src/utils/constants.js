@@ -12,11 +12,11 @@ export const BOARD_LAYOUT = [
 ];
 
 export const MODE_OPTIONS = [
-  { id: '2p', label: '2 Players', sub: '1 vs 1 • 7 cards • 2 Sequences', maxPlayers: 2, teamCount: 2 },
-  { id: '3p', label: '3 Players', sub: '1 vs 1 vs 1 • 6 cards • 1 Sequence', maxPlayers: 3, teamCount: 3 },
-  { id: '4p', label: '4 Players', sub: '2 vs 2 • 6 cards • 2 Sequences', maxPlayers: 4, teamCount: 2 },
-  { id: '6p_2t', label: '6 Players (3v3)', sub: '2 Teams of 3 • 5 cards • 2 Sequences', maxPlayers: 6, teamCount: 2 },
-  { id: '6p_3t', label: '6 Players (2v2v2)', sub: '3 Teams of 2 • 5 cards • 1 Sequence', maxPlayers: 6, teamCount: 3 },
+  { id: '2p', label: '2 Players', sub: '1 vs 1 • 7 cards • 2 Sequences', maxPlayers: 2, teamCount: 2, defaultLines: 2 },
+  { id: '3p', label: '3 Players', sub: '1 vs 1 vs 1 • 6 cards • 2 Sequences', maxPlayers: 3, teamCount: 3, defaultLines: 2 },
+  { id: '4p', label: '4 Players', sub: '2 vs 2 • 6 cards • 2 Sequences', maxPlayers: 4, teamCount: 2, defaultLines: 2 },
+  { id: '6p_2t', label: '6 Players (3v3)', sub: '2 Teams of 3 • 5 cards • 2 Sequences', maxPlayers: 6, teamCount: 2, defaultLines: 2 },
+  { id: '6p_3t', label: '6 Players (2v2v2)', sub: '3 Teams of 2 • 5 cards • 1 Sequence', maxPlayers: 6, teamCount: 3, defaultLines: 1 },
 ];
 
 export const TEAM_META = [

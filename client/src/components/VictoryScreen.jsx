@@ -17,22 +17,25 @@ export default function VictoryScreen({ room, doc, you, onBackToLobby, onOpenHel
   }, []);
 
   const rankedTeams = useMemo(() => {
+    const finished = doc.finishedTeams || [];
     const arr = Array.from({ length: doc.teamCount }, (_, t) => {
       const seqCount = (doc.sequences || []).filter((s) => s.teamId === t).length;
       const members = room.players.filter((p) => p.team === t);
+      const finishIdx = finished.indexOf(t);
       return {
         teamId: t,
         meta: TEAM_META[t],
         seqCount,
         members,
-        isWinner: t === doc.winnerTeam,
+        finishRank: finishIdx !== -1 ? finishIdx : 99,
+        isWinner: finishIdx === 0 || (finished.length === 0 && t === doc.winnerTeam),
       };
     });
     return arr.sort((a, b) => {
-      if (a.isWinner !== b.isWinner) return a.isWinner ? -1 : 1;
+      if (a.finishRank !== b.finishRank) return a.finishRank - b.finishRank;
       return b.seqCount - a.seqCount;
     });
-  }, [doc.teamCount, doc.sequences, doc.winnerTeam, room.players]);
+  }, [doc.teamCount, doc.sequences, doc.winnerTeam, doc.finishedTeams, room.players]);
 
   // Display order for classic podium visual: [2nd, 1st, 3rd] (or [1st, 2nd] for 2 teams)
   const podiumOrder =

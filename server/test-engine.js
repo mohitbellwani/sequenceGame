@@ -84,4 +84,36 @@ assert.strictEqual(resWin.newSequences.length, 1, 'Should detect 2nd sequence sh
 assert.strictEqual(doc.phase, 'finished');
 assert.strictEqual(doc.winnerTeam, 0);
 
+// 5. Test 3-team (1v1v1) continues for 2nd place after 1st team finishes
+const room3 = {
+  code: 'TEST3P',
+  mode: '3p',
+  sequencesToWin: 1,
+  hostId: 'p1',
+  players: [
+    { id: 'p1', name: 'A', team: 0 },
+    { id: 'p2', name: 'B', team: 1 },
+    { id: 'p3', name: 'C', team: 2 },
+  ],
+};
+const doc3 = engine.startGame(room3);
+assert.strictEqual(doc3.sequencesToWin, 1);
+doc3.chips[1][1] = 0; doc3.chips[1][2] = 0; doc3.chips[1][3] = 0; doc3.chips[1][4] = 0;
+doc3.hands.p1[0] = 'AH'; // [1,5]
+const r3_1 = engine.applyPlayCard(doc3, room3, 'p1', 0, 1, 5);
+assert(r3_1.ok);
+assert.strictEqual(doc3.finishedTeams.length, 1);
+assert.strictEqual(doc3.finishedTeams[0], 0);
+assert.strictEqual(doc3.phase, 'playing', '3-team game must continue for 2nd place');
+assert.strictEqual(doc3.turnOrder[doc3.turnIndex], 'p2', 'Turn advances to remaining team');
+
+// Team 1 finishes 2nd place -> game ends
+doc3.chips[2][1] = 1; doc3.chips[2][2] = 1; doc3.chips[2][3] = 1; doc3.chips[2][4] = 1;
+doc3.hands.p2[0] = '5D'; // [2,5]
+const r3_2 = engine.applyPlayCard(doc3, room3, 'p2', 0, 2, 5);
+assert(r3_2.ok);
+assert.deepStrictEqual(doc3.finishedTeams, [0, 1]);
+assert.strictEqual(doc3.phase, 'finished');
+assert.strictEqual(doc3.winnerTeam, 0);
+
 console.log('ALL SEQUENCE ENGINE TESTS PASSED!');
